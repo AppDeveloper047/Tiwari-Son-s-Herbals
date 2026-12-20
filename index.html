@@ -27,7 +27,6 @@
         }
         .header-right { display: flex; align-items: center; gap: 15px; }
 
-        /* Secret Admin Red Dot */
         #admin-dot {
             width: 12px; height: 12px; background: #ff1744; border-radius: 50%;
             cursor: pointer; display: inline-block; border: 2px solid white;
@@ -68,44 +67,30 @@
         .btn-danger { background: #c62828; }
         .btn-sm { padding: 5px 10px; font-size: 12px; }
 
-        /* Banner Slider */
         .slider-container {
             position: relative; width: 100%; height: 210px;
             overflow: hidden; border-radius: 12px; margin-bottom: 16px;
             background: #e8f5e9; box-shadow: 0 4px 12px rgba(0,0,0,0.12);
         }
-        .slides-track {
-            display: flex; width: 100%; height: 100%; transition: transform 0.6s ease-in-out;
-        }
+        .slides-track { display: flex; width: 100%; height: 100%; transition: transform 0.6s ease-in-out; }
         .slide-item { min-width: 100%; height: 100%; }
         .slide-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .slide-dots {
-            position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
-            display: flex; gap: 8px;
-        }
-        .slide-dot {
-            width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.65);
-            cursor: pointer; border: 1px solid rgba(0,0,0,0.2);
-        }
+        .slide-dots { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
+        .slide-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.65); cursor: pointer; }
         .slide-dot.active { background: #ff9800; transform: scale(1.2); }
         @media (min-width: 768px) { .slider-container { height: 280px; } }
 
-        /* Top 3 Winners Side-by-Side (including mobile) */
         .winners-row {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 10px;
-            margin: 14px 0 4px 0;
-            align-items: stretch;
+            display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px; margin: 14px 0 4px 0; align-items: stretch;
         }
         .winner-card {
             text-align: center; background: #fffdf5; border: 2px solid #fbc02d;
-            border-radius: 12px; padding: 12px 8px; position: relative; min-width: 0;
+            border-radius: 12px; padding: 12px 8px; min-width: 0;
         }
         .winner-badge {
             display: inline-block; background: #fbc02d; color: #000;
-            padding: 2px 8px; border-radius: 20px; font-weight: bold; font-size: 11px;
-            margin-bottom: 6px; white-space: nowrap;
+            padding: 2px 8px; border-radius: 20px; font-weight: bold; font-size: 11px; margin-bottom: 6px;
         }
         .winner-img {
             width: 68px; height: 68px; border-radius: 50%; object-fit: cover;
@@ -120,61 +105,34 @@
             .winner-card p { font-size: 14px; }
         }
 
-        /* Personal Stats Boxes */
-        .stat-box {
-            background: #f1f8e9; border-left: 5px solid var(--primary);
-            padding: 14px; border-radius: 8px; text-align: center;
-        }
+        .stat-box { background: #f1f8e9; border-left: 5px solid var(--primary); padding: 14px; border-radius: 8px; text-align: center; }
         .stat-box h4 { margin: 0 0 6px 0; font-size: 13px; color: #555; }
         .stat-box h2 { margin: 0; font-size: 20px; color: var(--primary); }
 
-        /* Multi-item Bill Box */
-        .bill-items-box {
-            background: #f8fbf9; border: 1px solid #c8e6c9; border-radius: 8px;
-            padding: 12px; margin-top: 10px;
+        .role-pill {
+            display: inline-block; background: #e8f5e9; color: var(--primary);
+            border: 1px solid #a5d6a7; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 600;
         }
-        .bill-row {
-            display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 8px;
-            align-items: center; margin-bottom: 8px;
-        }
-        @media (max-width: 640px) {
-            .bill-row { grid-template-columns: 1fr 1fr; }
-        }
-        .summary-box {
-            background: #fff8e1; border: 1px solid #ffe082; border-radius: 8px;
-            padding: 12px; margin-top: 12px;
-        }
+
+        .bill-items-box { background: #f8fbf9; border: 1px solid #c8e6c9; border-radius: 8px; padding: 12px; margin-top: 10px; }
+        .bill-row { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 8px; }
+        @media (max-width: 640px) { .bill-row { grid-template-columns: 1fr 1fr; } }
+        .summary-box { background: #fff8e1; border: 1px solid #ffe082; border-radius: 8px; padding: 12px; margin-top: 12px; }
         .summary-line { display: flex; justify-content: space-between; margin: 4px 0; font-size: 14px; }
 
-        /* Banner & Logo Admin Preview */
-        .banner-admin-grid {
-            display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-top: 12px;
-        }
-        .banner-admin-card {
-            border: 1px solid #ddd; border-radius: 8px; overflow: hidden; text-align: center; background: #fafafa;
-        }
+        .banner-admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-top: 12px; }
+        .banner-admin-card { border: 1px solid #ddd; border-radius: 8px; overflow: hidden; text-align: center; background: #fafafa; }
         .banner-admin-card img { width: 100%; height: 105px; object-fit: cover; display: block; }
         .banner-admin-card button { margin: 8px; }
 
-        /* Tables */
         .table-wrap { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
         th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
         th { background: var(--primary); color: white; }
 
-        /* Modals */
-        .modal {
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.6); z-index: 1000; overflow-y: auto; padding: 20px;
-        }
-        .modal-box {
-            background: white; max-width: 380px; margin: 80px auto; padding: 25px;
-            border-radius: 10px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.3);
-        }
-        .letter-paper {
-            background: white; max-width: 800px; margin: auto; padding: 35px;
-            border: 2px solid var(--primary); line-height: 1.7;
-        }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; overflow-y: auto; padding: 20px; }
+        .modal-box { background: white; max-width: 380px; margin: 80px auto; padding: 25px; border-radius: 10px; text-align: center; }
+        .letter-paper { background: white; max-width: 800px; margin: auto; padding: 35px; border: 2px solid var(--primary); line-height: 1.7; }
 
         @media print {
             body * { visibility: hidden; }
@@ -186,7 +144,6 @@
 </head>
 <body>
 
-<!-- HEADER -->
 <header>
     <div class="brand-wrap">
         <img id="header-logo" src="" alt="Logo">
@@ -201,14 +158,12 @@
     </div>
 </header>
 
-<!-- SALESMAN NAVIGATION (Default) -->
 <nav id="salesman-nav">
     <button class="active" onclick="showTab('sm-dashboard', this)">डैशबोर्ड</button>
     <button onclick="showTab('sm-new-sale', this)">नई सेल एंट्री</button>
     <button onclick="showTab('sm-transactions', this)">पेमेंट ट्रांजेक्शन</button>
 </nav>
 
-<!-- ADMIN NAVIGATION (Hidden until login) -->
 <nav id="admin-nav" style="display:none; background:#1565c0;">
     <button class="active" onclick="showTab('adm-dashboard', this)">एडमिन डैशबोर्ड</button>
     <button onclick="showTab('adm-sales-entry', this)">सेल्स एंट्री</button>
@@ -219,27 +174,23 @@
 
 <div class="container">
 
-    <!-- ==================== SALESMAN PORTAL ==================== -->
-
-    <!-- Salesman Dashboard -->
+    <!-- SALESMAN PORTAL -->
     <div id="sm-dashboard" class="tab active">
-        <!-- 1. Banner Slider -->
         <div class="slider-container">
             <div class="slides-track" id="banner-track"></div>
             <div class="slide-dots" id="banner-dots"></div>
         </div>
-
-        <!-- 2. Top 3 Winners (Right below banner, side-by-side) -->
         <div class="card">
             <h2 style="text-align:center; color:var(--primary); margin-top:0;">🏆 टॉप 3 बेस्ट सेलर्स</h2>
             <div class="winners-row" id="sm-top-winners"></div>
         </div>
-
-        <!-- 3. Personal Sales, Quantity & Commission -->
         <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:15px;">
-                <h3 style="margin:0; color:var(--primary);">📊 मेरा परफॉर्मेंस (सेल्स, क्वांटिटी & कमीशन)</h3>
-                <div style="min-width:230px;">
+                <div>
+                    <h3 style="margin:0; color:var(--primary);">📊 मेरा परफॉर्मेंस</h3>
+                    <small id="sm-role-badge" class="role-pill">Territory Sales Executive</small>
+                </div>
+                <div style="min-width:240px;">
                     <select id="sm-dash-selector" onchange="renderSMDashboardStats()" style="margin:0;"></select>
                 </div>
             </div>
@@ -254,19 +205,15 @@
         </div>
     </div>
 
-    <!-- Salesman New Sale Entry (Multi-item Bill + Auto/Manual Discount) -->
     <div id="sm-new-sale" class="tab">
         <div class="card">
             <h3>नई सेल एंट्री — एक ही बिल (Tiwari & Son's Herbals)</h3>
             <div class="grid-2">
                 <div>
-                    <label>अपना नाम (एम्पलाई आईडी के साथ):</label>
-                    <select id="sale-salesman"></select>
+                    <label>अपना नाम (एम्पलाई आईडी व पोजिशन के साथ):</label>
+                    <select id="sale-salesman" onchange="recalculateBill(true)"></select>
                 </div>
-                <div>
-                    <label>बिक्री की तारीख:</label>
-                    <input type="date" id="sale-date">
-                </div>
+                <div><label>बिक्री की तारीख:</label><input type="date" id="sale-date"></div>
                 <div>
                     <label>किसे बेचा गया?</label>
                     <select id="sale-type" onchange="toggleBuyerFields()">
@@ -283,50 +230,37 @@
                 </div>
             </div>
 
-            <!-- Multi-size Bill Items -->
             <div class="bill-items-box">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-                    <strong>बोतल साइज एवं क्वांटिटी (अलग-अलग साइज एक ही बिल में):</strong>
+                    <strong>बोतल साइज एवं क्वांटिटी:</strong>
                     <button type="button" class="btn-sm btn-orange" onclick="addBillItemRow()">+ बोतल साइज जोड़ें</button>
                 </div>
                 <div id="bill-items-container"></div>
             </div>
 
-            <!-- Discounts & Auto Total -->
             <div class="grid-3" style="margin-top:12px;">
-                <div>
-                    <label>ऑटो बल्क डिस्काउंट (%):</label>
-                    <input type="number" id="auto-bulk-disc" readonly style="background:#eee;">
-                </div>
-                <div>
-                    <label>ऑटो कैश डिस्काउंट (%):</label>
-                    <input type="number" id="auto-cash-disc" readonly style="background:#eee;">
-                </div>
-                <div>
-                    <label>कुल डिस्काउंट % (मैनुअल बदल सकते हैं):</label>
-                    <input type="number" id="manual-disc-pct" value="0" min="0" max="100" step="0.5" oninput="recalculateBill(false)">
-                </div>
+                <div><label>ऑटो बल्क डिस्काउंट (%):</label><input type="number" id="auto-bulk-disc" readonly style="background:#eee;"></div>
+                <div><label>ऑटो कैश डिस्काउंट (%):</label><input type="number" id="auto-cash-disc" readonly style="background:#eee;"></div>
+                <div><label>कुल डिस्काउंट % (मैनुअल बदल सकते हैं):</label><input type="number" id="manual-disc-pct" value="0" min="0" max="100" step="0.5" oninput="recalculateBill(false)"></div>
             </div>
 
             <div class="summary-box">
                 <div class="summary-line"><span>कुल बोतलें:</span><strong id="bill-total-qty">0</strong></div>
-                <div class="summary-line"><span>सब-टोटल (Subtotal):</span><strong id="bill-subtotal">₹0</strong></div>
+                <div class="summary-line"><span>सब-टोटल:</span><strong id="bill-subtotal">₹0</strong></div>
                 <div class="summary-line"><span>डिस्काउंट राशि:</span><strong id="bill-disc-amt" style="color:#c62828;">₹0</strong></div>
                 <div class="summary-line" style="font-size:17px; border-top:1px solid #ffd54f; padding-top:6px;">
-                    <span>अंतिम बिल राशि (Final Amount):</span><strong id="bill-final-amt" style="color:var(--primary);">₹0</strong>
+                    <span>अंतिम बिल राशि:</span><strong id="bill-final-amt" style="color:var(--primary);">₹0</strong>
                 </div>
                 <small id="bulk-status-note" style="color:#1b5e20; display:block; margin-top:4px;"></small>
             </div>
 
-            <!-- Shopkeeper Fields -->
             <div id="buyer-shop" class="grid-2" style="background:#f9f9f9; padding:10px; border-radius:6px; margin-top:12px;">
-                <input type="text" id="shop-name" placeholder="दुकान का नाम (Shop Name)">
+                <input type="text" id="shop-name" placeholder="दुकान का नाम">
                 <input type="text" id="shop-owner" placeholder="दुकानदार का नाम">
                 <input type="text" id="shop-mobile" placeholder="दुकानदार मोबाइल नंबर">
                 <input type="text" id="shop-address" placeholder="दुकान का पूरा पता">
             </div>
 
-            <!-- Customer Fields -->
             <div id="buyer-cust" class="grid-2" style="display:none; background:#f9f9f9; padding:10px; border-radius:6px; margin-top:12px;">
                 <input type="text" id="cust-name" placeholder="कस्टमर का नाम">
                 <input type="text" id="cust-mobile" placeholder="कस्टमर मोबाइल नंबर">
@@ -338,26 +272,15 @@
         </div>
     </div>
 
-    <!-- Salesman Payment Transactions -->
     <div id="sm-transactions" class="tab">
         <div class="card">
             <h3>पेमेंट ट्रांजेक्शन (सिर्फ देखने और PDF डाउनलोड के लिए)</h3>
             <div class="grid-3">
-                <div>
-                    <label>एम्पलाई आईडी / नाम चुनें:</label>
-                    <select id="tx-sm-filter" onchange="renderSMTransactions()"></select>
-                </div>
-                <div>
-                    <label>कब से:</label>
-                    <input type="date" id="tx-from" onchange="renderSMTransactions()">
-                </div>
-                <div>
-                    <label>कब तक:</label>
-                    <input type="date" id="tx-to" onchange="renderSMTransactions()">
-                </div>
+                <div><label>एम्पलाई चुनें:</label><select id="tx-sm-filter" onchange="renderSMTransactions()"></select></div>
+                <div><label>कब से:</label><input type="date" id="tx-from" onchange="renderSMTransactions()"></div>
+                <div><label>कब तक:</label><input type="date" id="tx-to" onchange="renderSMTransactions()"></div>
             </div>
             <button class="btn-orange" onclick="printSection('tx-print-area')">📄 PDF डाउनलोड / प्रिंट करें</button>
-
             <div id="tx-print-area" style="margin-top:15px;">
                 <div style="text-align:center; margin-bottom:10px;">
                     <h3 style="margin:0; color:var(--primary);">Tiwari & Son's Herbals — पेमेंट ट्रांजेक्शन स्टेटमेंट</h3>
@@ -366,11 +289,7 @@
                 <div class="grid-3" id="tx-summary-cards" style="margin-bottom:10px;"></div>
                 <div class="table-wrap">
                     <table id="tx-table">
-                        <thead>
-                            <tr>
-                                <th>तारीख</th><th>एम्पलाई आईडी</th><th>विवरण</th><th>नोट</th><th>राशि (₹)</th>
-                            </tr>
-                        </thead>
+                        <thead><tr><th>तारीख</th><th>एम्पलाई आईडी</th><th>विवरण</th><th>नोट</th><th>राशि (₹)</th></tr></thead>
                         <tbody></tbody>
                     </table>
                 </div>
@@ -378,45 +297,37 @@
         </div>
     </div>
 
-    <!-- ==================== ADMIN PORTAL ==================== -->
-
-    <!-- Admin Dashboard -->
+    <!-- ADMIN PORTAL -->
     <div id="adm-dashboard" class="tab">
         <div class="card">
             <h2 style="text-align:center; color:var(--primary);">🏆 टॉप 3 बेस्ट सेलर्स</h2>
             <div class="winners-row" id="adm-top-winners"></div>
         </div>
         <div class="grid-3">
-            <div class="card" style="text-align:center;"><h4>कुल बिक्री (राशि)</h4><h2 id="stat-total-sales" style="color:var(--primary);">₹0</h2></div>
-            <div class="card" style="text-align:center;"><h4>कुल पेआउट (कमीशन + बोनस/रिवार्ड)</h4><h2 id="stat-total-payout" style="color:var(--secondary);">₹0</h2></div>
-            <div class="card" style="text-align:center;"><h4>कुल बकाया राशि</h4><h2 id="stat-total-due" style="color:#c62828;">₹0</h2></div>
+            <div class="card" style="text-align:center;"><h4>कुल बिक्री</h4><h2 id="stat-total-sales" style="color:var(--primary);">₹0</h2></div>
+            <div class="card" style="text-align:center;"><h4>कुल पेआउट</h4><h2 id="stat-total-payout" style="color:var(--secondary);">₹0</h2></div>
+            <div class="card" style="text-align:center;"><h4>कुल बकाया</h4><h2 id="stat-total-due" style="color:#c62828;">₹0</h2></div>
         </div>
     </div>
 
-    <!-- Admin Sales Entry -->
     <div id="adm-sales-entry" class="tab">
         <div class="card">
             <h3>सेल्स एंट्री एवं एम्पलाई स्टेटमेंट</h3>
             <div class="grid-3">
-                <div>
-                    <label>एम्पलाई नाम (आईडी सहित):</label>
-                    <select id="adm-sale-sm-filter" onchange="renderAdminSales()"></select>
-                </div>
+                <div><label>एम्पलाई:</label><select id="adm-sale-sm-filter" onchange="renderAdminSales()"></select></div>
                 <div><label>कब से:</label><input type="date" id="adm-filter-from" onchange="renderAdminSales()"></div>
                 <div><label>कब तक:</label><input type="date" id="adm-filter-to" onchange="renderAdminSales()"></div>
             </div>
-            <button class="btn-orange" onclick="printSection('adm-sales-print-area')">📄 PDF डाउनलोड / प्रिंट करें</button>
+            <button class="btn-orange" onclick="printSection('adm-sales-print-area')">📄 PDF डाउनलोड</button>
             <button onclick="exportSalesCSV()">📊 CSV डाउनलोड</button>
-
             <div id="adm-sales-print-area" style="margin-top:15px;">
-                <h3 style="text-align:center; color:var(--primary); margin:5px 0;">Tiwari & Son's Herbals — सेल्स स्टेटमेंट</h3>
                 <div class="table-wrap">
                     <table id="adm-sales-table">
                         <thead>
                             <tr>
-                                <th>तारीख</th><th>एम्पलाई (ID)</th><th>प्रकार</th><th>पेमेंट</th>
-                                <th>ग्राहक का नाम</th><th>दुकान का नाम</th><th>मोबाइल नंबर</th><th>एड्रेस</th>
-                                <th>आइटम्स</th><th>कुल बोतल</th><th>डिस्काउंट %</th><th>अंतिम राशि</th><th>कमीशन</th>
+                                <th>तारीख</th><th>एम्पलाई (ID)</th><th>पोजिशन</th><th>प्रकार</th><th>पेमेंट</th>
+                                <th>ग्राहक</th><th>दुकान</th><th>मोबाइल</th><th>एड्रेस</th>
+                                <th>आइटम्स</th><th>बोतल</th><th>डिस्काउंट</th><th>अंतिम राशि</th><th>कमीशन</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -426,10 +337,9 @@
         </div>
     </div>
 
-    <!-- Admin Salesmen Registration -->
     <div id="adm-salesmen" class="tab">
         <div class="card">
-            <h3>नया सेल्समैन रजिस्टर्ड करें (ऑटो ID + हिंदी ज्वाइनिंग लेटर)</h3>
+            <h3>नया एम्पलाई रजिस्ट्रेशन (बिना रिफ्रेश लगातार रजिस्टर करें)</h3>
             <div class="grid-2">
                 <input type="text" id="sm-name" placeholder="पूरा नाम *">
                 <input type="text" id="sm-mobile" placeholder="मोबाइल नंबर *">
@@ -440,120 +350,122 @@
                 <input type="text" id="sm-acc" placeholder="बैंक अकाउंट नंबर *">
                 <input type="text" id="sm-ifsc" placeholder="बैंक IFSC कोड *">
                 <div>
-                    <label>कार्य का प्रकार:</label>
-                    <select id="sm-type">
-                        <option value="कमीशन आधारित (Commission Basis)">कमीशन आधारित</option>
-                        <option value="सैलरी + कमीशन (Salary Basis)">सैलरी पर</option>
+                    <label>प्रोफेशनल पोजिशन (Designation):</label>
+                    <select id="sm-position" onchange="syncPositionDefaults()">
+                        <option value="Territory Sales Executive">Territory Sales Executive (TSE)</option>
+                        <option value="Senior Sales Officer">Senior Sales Officer (SSO)</option>
+                        <option value="Area Sales Manager">Area Sales Manager (ASM)</option>
+                        <option value="Business Development Executive">Business Development Executive (BDE)</option>
+                        <option value="Salaried Sales Executive">Salaried Sales Executive</option>
                     </select>
                 </div>
-                <input type="number" id="sm-salary" placeholder="मासिक सैलरी (यदि सैलरी पर हो तो)">
+                <div>
+                    <label>मासिक सैलरी (यदि सैलरी पोजिशन हो):</label>
+                    <input type="number" id="sm-salary" placeholder="0">
+                </div>
+                <div>
+                    <label>कस्टम कमीशन % — दुकानदार (खाली = पोजिशन डिफ़ॉल्ट):</label>
+                    <input type="number" id="sm-custom-shop-comm" step="0.5" placeholder="Auto">
+                </div>
+                <div>
+                    <label>कस्टम कमीशन % — कस्टमर (खाली = पोजिशन डिफ़ॉल्ट):</label>
+                    <input type="number" id="sm-custom-cust-comm" step="0.5" placeholder="Auto">
+                </div>
                 <div><label>फोटो अपलोड करें:</label><input type="file" id="sm-photo" accept="image/*"></div>
             </div>
             <button style="margin-top:15px;" onclick="registerSalesman()">रजिस्टर करें & ज्वाइनिंग लेटर बनाएं</button>
         </div>
         <div class="card">
-            <h3>पंजीकृत सेल्समैन सूची</h3>
+            <h3>पंजीकृत एम्पलाई सूची</h3>
             <div class="table-wrap">
                 <table id="salesmen-table">
-                    <thead><tr><th>ID</th><th>नाम</th><th>मोबाइल</th><th>प्रकार</th><th>पैन / बैंक</th><th>ज्वाइनिंग लेटर</th></tr></thead>
+                    <thead><tr><th>ID</th><th>नाम</th><th>पोजिशन</th><th>कमीशन % (D/C)</th><th>मोबाइल</th><th>पैन / बैंक</th><th>लेटर</th></tr></thead>
                     <tbody></tbody>
                 </table>
             </div>
         </div>
     </div>
 
-    <!-- Admin Payouts & Rewards -->
     <div id="adm-payouts" class="tab">
         <div class="card">
-            <h3>पेमेंट, बोनस एवं रिवार्ड्स जोड़ें (केवल एडमिन)</h3>
+            <h3>पेमेंट, बोनस एवं रिवार्ड्स जोड़ें</h3>
             <div class="grid-3">
                 <select id="pay-salesman"></select>
                 <select id="pay-type">
-                    <option value="paid">भुगतान किया (Paid Payment)</option>
-                    <option value="bonus">एक्स्ट्रा बोनस जोड़ा (Bonus)</option>
-                    <option value="reward">रिवार्ड राशि जोड़ी (Reward)</option>
+                    <option value="paid">भुगतान किया (Paid)</option>
+                    <option value="bonus">एक्स्ट्रा बोनस</option>
+                    <option value="reward">रिवार्ड राशि</option>
                 </select>
                 <input type="number" id="pay-amount" placeholder="राशि (₹)">
             </div>
-            <input type="text" id="pay-note" placeholder="विवरण (जैसे: दीपावली बोनस / फोनपे ट्रांजैक्शन)">
+            <input type="text" id="pay-note" placeholder="विवरण">
             <button onclick="addPayoutEntry()">एंट्री सेव करें</button>
         </div>
         <div class="card">
-            <h3>सेल्समैन पेआउट समरी</h3>
+            <h3>पेआउट समरी</h3>
             <div class="table-wrap">
                 <table id="payout-table">
-                    <thead>
-                        <tr><th>ID</th><th>नाम</th><th>कुल सेल</th><th>कमीशन</th><th>बोनस/रिवार्ड</th><th>कुल पेआउट बना</th><th>कितना दे चुके</th><th>कितना बकाया</th></tr>
-                    </thead>
+                    <thead><tr><th>ID</th><th>नाम</th><th>पोजिशन</th><th>कुल सेल</th><th>कमीशन</th><th>बोनस/रिवार्ड</th><th>कुल बना</th><th>दिया</th><th>बकाया</th></tr></thead>
                     <tbody></tbody>
                 </table>
             </div>
         </div>
     </div>
 
-    <!-- Admin Settings -->
     <div id="adm-settings" class="tab">
         <div class="grid-2">
             <div class="card">
-                <h3>कंपनी लोगो (Header Logo)</h3>
+                <h3>कंपनी लोगो</h3>
                 <input type="file" id="logo-file-input" accept="image/*">
                 <div style="display:flex; gap:10px; margin-top:8px;">
                     <button onclick="uploadLogo()">लोगो सेव करें</button>
-                    <button class="btn-danger" onclick="resetLogo()">डिफ़ॉल्ट लोगो</button>
+                    <button class="btn-danger" onclick="resetLogo()">डिफ़ॉल्ट</button>
                 </div>
             </div>
             <div class="card">
-                <h3>Google Sheet सिंक सेटअप</h3>
-                <label>Google Apps Script Web App URL:</label>
+                <h3>Google Sheet URL</h3>
                 <input type="text" id="gsheet-url" placeholder="https://script.google.com/macros/s/..../exec">
                 <button onclick="saveSheetUrl()">URL अपडेट करें</button>
             </div>
         </div>
 
+        <div class="card">
+            <h3>पोजिशन-वाइज कमीशन स्लैब (दुकानदार % / कस्टमर %)</h3>
+            <div class="grid-2" id="role-comm-editor"></div>
+            <button onclick="saveRoleCommissions()">पोजिशन कमीशन सेव करें</button>
+        </div>
+
         <div class="grid-2">
             <div class="card">
-                <h3>कमीशन स्लैब सेटिंग्स</h3>
-                <label>दुकानदार (होलसेल) को सेल पर कमीशन (%):</label>
-                <input type="number" id="comm-shop" value="15">
-                <label>डायरेक्ट कस्टमर (MRP) को सेल पर कमीशन (%):</label>
-                <input type="number" id="comm-cust" value="25">
-                <button onclick="saveCommission()">कमीशन सेव करें</button>
+                <h3>बल्क पेटी एवं कैश डिस्काउंट</h3>
+                <div class="grid-2">
+                    <div><label>बल्क डिस्काउंट (%):</label><input type="number" id="bulk-disc-pct" step="0.5"></div>
+                    <div><label>कैश डिस्काउंट (%):</label><input type="number" id="cash-disc-pct" step="0.5"></div>
+                    <div><label>60ml पेटी:</label><input type="number" id="case-60"></div>
+                    <div><label>100ml पेटी:</label><input type="number" id="case-100"></div>
+                    <div><label>150ml पेटी:</label><input type="number" id="case-150"></div>
+                </div>
+                <button onclick="saveDiscountSettings()">डिस्काउंट सेव करें</button>
             </div>
             <div class="card">
-                <h3>बल्क पेटी एवं कैश डिस्काउंट सेटिंग्स</h3>
-                <div class="grid-2">
-                    <div><label>बल्क ऑर्डर डिस्काउंट (%):</label><input type="number" id="bulk-disc-pct" value="2" step="0.5"></div>
-                    <div><label>एडवांस कैश डिस्काउंट (%):</label><input type="number" id="cash-disc-pct" value="5" step="0.5"></div>
-                    <div><label>60ml पेटी बोतलें:</label><input type="number" id="case-60" value="36"></div>
-                    <div><label>100ml पेटी बोतलें:</label><input type="number" id="case-100" value="20"></div>
-                    <div><label>150ml पेटी बोतलें:</label><input type="number" id="case-150" value="15"></div>
-                </div>
-                <button onclick="saveDiscountSettings()">डिस्काउंट नियम सेव करें</button>
+                <h3>बैनर फोटो अपलोड</h3>
+                <input type="file" id="banner-file-input" accept="image/*">
+                <button onclick="uploadBannerImage()">बैनर जोड़ें</button>
+                <div class="banner-admin-grid" id="banner-admin-list"></div>
             </div>
         </div>
 
-        <!-- Banner Upload Section -->
         <div class="card">
-            <h3>🖼️ बैनर स्लाइडर फोटो अपलोड करें</h3>
-            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-                <input type="file" id="banner-file-input" accept="image/*" style="max-width:300px;">
-                <button onclick="uploadBannerImage()">बैनर फोटो जोड़ें</button>
-            </div>
-            <div class="banner-admin-grid" id="banner-admin-list"></div>
-        </div>
-
-        <!-- Product Size Add/Delete with MRP & Wholesale Price -->
-        <div class="card">
-            <h3>बोतल क्वांटिटी, MRP और होलसेल प्राइस जोड़ें / डिलीट करें</h3>
+            <h3>बोतल साइज, MRP और होलसेल प्राइस</h3>
             <div class="grid-4">
                 <input type="text" id="prod-size" placeholder="साइज (जैसे: 200ml)">
-                <input type="number" id="prod-mrp" placeholder="MRP प्राइस (कस्टमर ₹)">
-                <input type="number" id="prod-wholesale" placeholder="होलसेल प्राइस (दुकानदार ₹)">
+                <input type="number" id="prod-mrp" placeholder="MRP (₹)">
+                <input type="number" id="prod-wholesale" placeholder="होलसेल (₹)">
                 <button onclick="addProduct()">जोड़ें</button>
             </div>
             <div class="table-wrap" style="margin-top:15px;">
                 <table>
-                    <thead><tr><th>बोतल साइज</th><th>MRP (कस्टमर)</th><th>होलसेल (दुकानदार)</th><th>हटाएं</th></tr></thead>
+                    <thead><tr><th>साइज</th><th>MRP</th><th>होलसेल</th><th>हटाएं</th></tr></thead>
                     <tbody id="product-list-body"></tbody>
                 </table>
             </div>
@@ -561,7 +473,7 @@
     </div>
 </div>
 
-<!-- ADMIN LOGIN MODAL -->
+<!-- MODALS -->
 <div id="login-modal" class="modal">
     <div class="modal-box">
         <h3 style="color:var(--primary); margin-top:0;">Tiwari & Son's Herbals<br><small>एडमिन लॉगिन</small></h3>
@@ -573,7 +485,6 @@
     </div>
 </div>
 
-<!-- JOINING LETTER MODAL -->
 <div id="letter-modal" class="modal">
     <div class="letter-paper" id="letter-paper-print">
         <div style="text-align:center; border-bottom:2px solid var(--primary); padding-bottom:10px;">
@@ -582,12 +493,12 @@
         </div>
         <div id="letter-content" style="margin-top:20px;"></div>
         <div style="margin-top:40px; display:flex; justify-content:space-between;">
-            <div><strong>हस्ताक्षर (कर्मचारी/सेल्समैन)</strong></div>
+            <div><strong>हस्ताक्षर (कर्मचारी)</strong></div>
             <div><strong>अधिकृत हस्ताक्षर (Tiwari & Son's Herbals)</strong></div>
         </div>
     </div>
     <div class="no-print" style="text-align:center; margin-top:15px;">
-        <button onclick="printSection('letter-paper-print')">🖨️ प्रिंट / PDF सेव करें</button>
+        <button onclick="printSection('letter-paper-print')">🖨️ प्रिंट / PDF</button>
         <button class="btn-danger" onclick="document.getElementById('letter-modal').style.display='none'">बंद करें</button>
     </div>
 </div>
@@ -601,10 +512,17 @@
         "https://via.placeholder.com/1200x300/004d40/ffffff?text=MRP+%26+Wholesale+Pricing+Available"
     ];
 
-    let db = JSON.parse(localStorage.getItem('tiwari_herbals_db_v2')) || {
+    const DEFAULT_ROLE_COMMISSIONS = {
+        "Territory Sales Executive": { shop: 15, cust: 25 },
+        "Senior Sales Officer": { shop: 18, cust: 28 },
+        "Area Sales Manager": { shop: 20, cust: 30 },
+        "Business Development Executive": { shop: 16, cust: 26 },
+        "Salaried Sales Executive": { shop: 8, cust: 12 }
+    };
+
+    let db = JSON.parse(localStorage.getItem('tiwari_herbals_db_v3')) || {
         logo: DEFAULT_LOGO,
-        commShop: 15,
-        commCust: 25,
+        roleCommissions: JSON.parse(JSON.stringify(DEFAULT_ROLE_COMMISSIONS)),
         bulkDiscPct: 2,
         cashDiscPct: 5,
         caseThresholds: { "60ml": 36, "100ml": 20, "150ml": 15 },
@@ -621,31 +539,57 @@
     };
 
     function saveDB() {
-        localStorage.setItem('tiwari_herbals_db_v2', JSON.stringify(db));
+        try {
+            localStorage.setItem('tiwari_herbals_db_v3', JSON.stringify(db));
+        } catch (err) {
+            alert("स्टोरेज फुल हो गया है—कृपया छोटी फोटो इस्तेमाल करें।");
+        }
         refreshUI();
     }
 
-    // --- LOGO ---
+    function compressImage(file, maxSize, callback) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+                canvas.width = Math.round(img.width * scale);
+                canvas.height = Math.round(img.height * scale);
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                callback(canvas.toDataURL('image/jpeg', 0.72));
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function getEmployeeRates(sm) {
+        const role = sm?.position || "Territory Sales Executive";
+        const base = db.roleCommissions?.[role] || DEFAULT_ROLE_COMMISSIONS["Territory Sales Executive"];
+        return {
+            role,
+            shop: (sm?.customShopComm !== "" && sm?.customShopComm !== undefined && sm?.customShopComm !== null) ? Number(sm.customShopComm) : base.shop,
+            cust: (sm?.customCustComm !== "" && sm?.customCustComm !== undefined && sm?.customCustComm !== null) ? Number(sm.customCustComm) : base.cust
+        };
+    }
+
+    // --- LOGO & BANNERS ---
     function uploadLogo() {
         const f = document.getElementById('logo-file-input').files[0];
-        if (!f) return alert("कृपया लोगो फोटो चुनें।");
-        const r = new FileReader();
-        r.onload = e => { db.logo = e.target.result; saveDB(); alert("लोगो अपडेट हो गया!"); };
-        r.readAsDataURL(f);
+        if (!f) return alert("लोगो फोटो चुनें।");
+        compressImage(f, 180, dataUrl => { db.logo = dataUrl; saveDB(); alert("लोगो सेव हो गया!"); });
     }
     function resetLogo() { db.logo = DEFAULT_LOGO; saveDB(); }
 
-    // --- BANNER SLIDER ---
     let currentSlide = 0, sliderInterval = null;
     function renderBanners() {
         const active = (db.banners && db.banners.length) ? db.banners : DEFAULT_BANNERS;
         document.getElementById('banner-track').innerHTML = active.map(img => `<div class="slide-item"><img src="${img}" alt="Banner"></div>`).join('');
         document.getElementById('banner-dots').innerHTML = active.map((_, i) => `<span class="slide-dot ${i === 0 ? 'active' : ''}" onclick="goToSlide(${i})"></span>`).join('');
         document.getElementById('banner-admin-list').innerHTML = active.map((img, i) => `
-            <div class="banner-admin-card">
-                <img src="${img}" alt="Banner ${i+1}">
-                <button class="btn-danger btn-sm" onclick="deleteBanner(${i})">हटाएं</button>
-            </div>`).join('');
+            <div class="banner-admin-card"><img src="${img}"><button class="btn-danger btn-sm" onclick="deleteBanner(${i})">हटाएं</button></div>`).join('');
         currentSlide = 0;
         updateSlidePosition();
         if (sliderInterval) clearInterval(sliderInterval);
@@ -659,17 +603,20 @@
     }
     function uploadBannerImage() {
         const f = document.getElementById('banner-file-input').files[0];
-        if (!f) return alert("कृपया बैनर फोटो चुनें।");
-        const r = new FileReader();
-        r.onload = e => { db.banners.push(e.target.result); document.getElementById('banner-file-input').value = ""; saveDB(); alert("बैनर जुड़ गया!"); };
-        r.readAsDataURL(f);
+        if (!f) return alert("बैनर फोटो चुनें।");
+        compressImage(f, 900, dataUrl => {
+            db.banners.push(dataUrl);
+            document.getElementById('banner-file-input').value = "";
+            saveDB();
+            alert("बैनर जुड़ गया!");
+        });
     }
     function deleteBanner(i) {
         if (db.banners.length <= 1) return alert("कम से कम 1 बैनर जरूरी है।");
         db.banners.splice(i, 1); saveDB();
     }
 
-    // --- ADMIN AUTH ---
+    // --- AUTH & TABS ---
     function openAdminLogin() { document.getElementById('login-err').innerText = ""; document.getElementById('login-modal').style.display = 'block'; }
     function loginAdmin() {
         const id = document.getElementById('login-id').value.trim();
@@ -683,9 +630,7 @@
             document.getElementById('portal-mode-label').innerText = "एडमिन पैनल";
             showTab('adm-dashboard', document.querySelector('#admin-nav button'));
             refreshUI();
-        } else {
-            document.getElementById('login-err').innerText = "गलत आईडी या पासवर्ड!";
-        }
+        } else { document.getElementById('login-err').innerText = "गलत आईडी या पासवर्ड!"; }
     }
     function logoutAdmin() {
         document.getElementById('admin-nav').style.display = 'none';
@@ -695,7 +640,6 @@
         document.getElementById('portal-mode-label').innerText = "सेल्समैन पोर्टल";
         showTab('sm-dashboard', document.querySelector('#salesman-nav button'));
     }
-
     function showTab(tabId, btn) {
         document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
         btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
@@ -711,10 +655,15 @@
 
     // --- SETTINGS ---
     function saveSheetUrl() { db.gsheetUrl = document.getElementById('gsheet-url').value.trim(); saveDB(); alert("URL सेव हो गया!"); }
-    function saveCommission() {
-        db.commShop = Number(document.getElementById('comm-shop').value) || 0;
-        db.commCust = Number(document.getElementById('comm-cust').value) || 0;
-        saveDB(); alert("कमीशन सेव हो गया!");
+    function saveRoleCommissions() {
+        Object.keys(DEFAULT_ROLE_COMMISSIONS).forEach(role => {
+            const safe = role.replace(/\W+/g, '_');
+            db.roleCommissions[role] = {
+                shop: Number(document.getElementById(`role_shop_${safe}`).value) || 0,
+                cust: Number(document.getElementById(`role_cust_${safe}`).value) || 0
+            };
+        });
+        saveDB(); alert("पोजिशन-वाइज कमीशन सेव हो गया!");
     }
     function saveDiscountSettings() {
         db.bulkDiscPct = Number(document.getElementById('bulk-disc-pct').value) || 0;
@@ -724,125 +673,105 @@
             "100ml": Number(document.getElementById('case-100').value) || 20,
             "150ml": Number(document.getElementById('case-150').value) || 15
         };
-        saveDB(); alert("बल्क पेटी एवं कैश डिस्काउंट नियम सेव हो गए!");
+        saveDB(); alert("डिस्काउंट सेव हो गए!");
     }
     function addProduct() {
         const size = document.getElementById('prod-size').value.trim();
         const mrp = Number(document.getElementById('prod-mrp').value);
         const wholesale = Number(document.getElementById('prod-wholesale').value);
-        if (!size || !mrp || !wholesale) return alert("साइज, MRP और होलसेल प्राइस भरें।");
+        if (!size || !mrp || !wholesale) return alert("साइज, MRP और होलसेल भरें।");
         db.products.push({ size, mrp, wholesale });
-        document.getElementById('prod-size').value = "";
-        document.getElementById('prod-mrp').value = "";
-        document.getElementById('prod-wholesale').value = "";
+        ['prod-size','prod-mrp','prod-wholesale'].forEach(i => document.getElementById(i).value = "");
         saveDB();
     }
-    function deleteProduct(i) {
-        if (confirm("इस बोतल साइज को डिलीट करें?")) { db.products.splice(i, 1); saveDB(); }
-    }
+    function deleteProduct(i) { if (confirm("डिलीट करें?")) { db.products.splice(i, 1); saveDB(); } }
 
-    // --- MULTI-ITEM BILL LOGIC ---
+    // --- MULTI-ITEM BILL ---
     function toggleBuyerFields() {
         const isShop = document.getElementById('sale-type').value === 'shopkeeper';
         document.getElementById('buyer-shop').style.display = isShop ? 'grid' : 'none';
         document.getElementById('buyer-cust').style.display = isShop ? 'none' : 'grid';
         recalculateBill(true);
     }
-
     function addBillItemRow(defaultIdx = 0, defaultQty = 1) {
-        const container = document.getElementById('bill-items-container');
         const row = document.createElement('div');
         row.className = 'bill-row';
-        const isShop = document.getElementById('sale-type').value === 'shopkeeper';
         const opts = db.products.map((p, i) => `<option value="${i}" ${i === defaultIdx ? 'selected' : ''}>${p.size} (MRP ₹${p.mrp} | WS ₹${p.wholesale})</option>`).join('');
         row.innerHTML = `
             <select class="item-prod" onchange="recalculateBill(true)">${opts}</select>
-            <input type="number" class="item-qty" value="${defaultQty}" min="1" oninput="recalculateBill(true)" placeholder="संख्या">
+            <input type="number" class="item-qty" value="${defaultQty}" min="1" oninput="recalculateBill(true)">
             <input type="text" class="item-total" readonly style="background:#eee;" value="₹0">
             <button type="button" class="btn-danger btn-sm" onclick="this.parentElement.remove(); recalculateBill(true);">✕</button>
         `;
-        container.appendChild(row);
+        document.getElementById('bill-items-container').appendChild(row);
         recalculateBill(true);
     }
-
     function recalculateBill(syncManualFromAuto) {
         const isShop = document.getElementById('sale-type').value === 'shopkeeper';
         const payMode = document.getElementById('sale-payment-mode').value;
         const rows = document.querySelectorAll('#bill-items-container .bill-row');
-
         let subtotal = 0, totalQty = 0, bulkTriggered = false;
         const sizeQtyMap = {};
-
         rows.forEach(r => {
             const pIdx = Number(r.querySelector('.item-prod').value);
             const qty = Math.max(1, Number(r.querySelector('.item-qty').value) || 0);
             const prod = db.products[pIdx] || db.products[0];
             if (!prod) return;
             const unitPrice = isShop ? prod.wholesale : prod.mrp;
-            const lineTotal = unitPrice * qty;
-            r.querySelector('.item-total').value = "₹" + lineTotal;
-            subtotal += lineTotal;
+            r.querySelector('.item-total').value = "₹" + (unitPrice * qty);
+            subtotal += unitPrice * qty;
             totalQty += qty;
-
             const key = prod.size.toLowerCase().replace(/\s+/g, '');
             sizeQtyMap[key] = (sizeQtyMap[key] || 0) + qty;
         });
-
         if (isShop) {
-            Object.entries(db.caseThresholds || {}).forEach(([sizeKey, threshold]) => {
-                const normKey = sizeKey.toLowerCase().replace(/\s+/g, '');
-                if ((sizeQtyMap[normKey] || 0) >= Number(threshold)) bulkTriggered = true;
+            Object.entries(db.caseThresholds || {}).forEach(([k, th]) => {
+                if ((sizeQtyMap[k.toLowerCase().replace(/\s+/g, '')] || 0) >= Number(th)) bulkTriggered = true;
             });
         }
-
         const autoBulk = (isShop && bulkTriggered) ? (Number(db.bulkDiscPct) || 0) : 0;
         const autoCash = (isShop && payMode === 'cash') ? (Number(db.cashDiscPct) || 0) : 0;
-        const autoTotalDisc = autoBulk + autoCash;
-
         document.getElementById('auto-bulk-disc').value = autoBulk;
         document.getElementById('auto-cash-disc').value = autoCash;
-
         const manualInput = document.getElementById('manual-disc-pct');
-        if (syncManualFromAuto) manualInput.value = autoTotalDisc;
-
-        const appliedDiscPct = Math.min(100, Math.max(0, Number(manualInput.value) || 0));
-        const discAmt = Math.round((subtotal * appliedDiscPct) / 100);
-        const finalAmt = subtotal - discAmt;
-
+        if (syncManualFromAuto) manualInput.value = autoBulk + autoCash;
+        const appliedPct = Math.min(100, Math.max(0, Number(manualInput.value) || 0));
+        const discAmt = Math.round((subtotal * appliedPct) / 100);
         document.getElementById('bill-total-qty').innerText = totalQty;
         document.getElementById('bill-subtotal').innerText = "₹" + subtotal;
         document.getElementById('bill-disc-amt').innerText = "₹" + discAmt;
-        document.getElementById('bill-final-amt').innerText = "₹" + finalAmt;
-        document.getElementById('bulk-status-note').innerText = isShop
-            ? (bulkTriggered ? `✅ बल्क पेटी डिस्काउंट (${autoBulk}%) लागू` : "ℹ️ पेटी मात्रा पूरी होने पर बल्क डिस्काउंट ऑटो लागू होगा")
-            : "ℹ️ डायरेक्ट कस्टमर पर MRP लागू";
+        document.getElementById('bill-final-amt').innerText = "₹" + (subtotal - discAmt);
+
+        const sm = db.salesmen.find(s => s.id === document.getElementById('sale-salesman').value);
+        const rates = getEmployeeRates(sm);
+        const activeComm = isShop ? rates.shop : rates.cust;
+        document.getElementById('bulk-status-note').innerText =
+            `पोजिशन: ${rates.role} (${activeComm}% कमीशन) | ` +
+            (isShop ? (bulkTriggered ? `✅ बल्क डिस्काउंट ${autoBulk}% लागू` : "ℹ️ पेटी पर बल्क डिस्काउंट ऑटो लागू होगा") : "ℹ️ कस्टमर MRP");
     }
 
     function addSale() {
         const smId = document.getElementById('sale-salesman').value;
-        if (!smId) return alert("पहले एडमिन पैनल से सेल्समैन रजिस्टर करें।");
+        if (!smId) return alert("पहले एम्पलाई चुनें।");
         const sm = db.salesmen.find(s => s.id === smId);
-        const date = document.getElementById('sale-date').value;
         const type = document.getElementById('sale-type').value;
         const isShop = type === 'shopkeeper';
         const paymentMode = document.getElementById('sale-payment-mode').value;
         const rows = document.querySelectorAll('#bill-items-container .bill-row');
-        if (!rows.length) return alert("कम से कम 1 बोतल आइटम जोड़ें।");
+        if (!rows.length) return alert("आइटम जोड़ें।");
 
         let items = [], subtotal = 0, qty = 0;
         rows.forEach(r => {
-            const pIdx = Number(r.querySelector('.item-prod').value);
+            const prod = db.products[Number(r.querySelector('.item-prod').value)] || db.products[0];
             const q = Math.max(1, Number(r.querySelector('.item-qty').value) || 0);
-            const prod = db.products[pIdx] || db.products[0];
             const unitPrice = isShop ? prod.wholesale : prod.mrp;
             items.push({ size: prod.size, qty: q, unitPrice, total: unitPrice * q });
-            subtotal += unitPrice * q;
-            qty += q;
+            subtotal += unitPrice * q; qty += q;
         });
-
         const discountPct = Math.min(100, Math.max(0, Number(document.getElementById('manual-disc-pct').value) || 0));
         const amount = subtotal - Math.round((subtotal * discountPct) / 100);
-        const commRate = isShop ? db.commShop : db.commCust;
+        const rates = getEmployeeRates(sm);
+        const commRate = isShop ? rates.shop : rates.cust;
         const commission = Math.round((amount * commRate) / 100);
 
         const buyerInfo = isShop ? {
@@ -858,7 +787,11 @@
             boughtFor: document.getElementById('cust-for').value
         };
 
-        const record = { date, smId, smName: sm.name, type, paymentMode, items, qty, subtotal, discountPct, amount, commission, buyerInfo };
+        const record = {
+            date: document.getElementById('sale-date').value,
+            smId, smName: sm.name, position: rates.role, commRate,
+            type, paymentMode, items, qty, subtotal, discountPct, amount, commission, buyerInfo
+        };
         db.sales.push(record);
         saveDB();
 
@@ -866,69 +799,82 @@
             fetch(db.gsheetUrl, {
                 method: 'POST', mode: 'no-cors',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    ...record,
-                    size: items.map(x => `${x.size}x${x.qty}`).join(', ')
-                })
-            }).catch(e => console.log("Sheet Sync Error:", e));
+                body: JSON.stringify({ ...record, size: items.map(x => `${x.size}x${x.qty}`).join(', ') })
+            }).catch(e => console.log(e));
         }
-
-        // Blank form after save
         ['shop-name','shop-owner','shop-mobile','shop-address','cust-name','cust-mobile','cust-address','cust-for'].forEach(id => document.getElementById(id).value = "");
         document.getElementById('sale-payment-mode').value = "pending";
         document.getElementById('bill-items-container').innerHTML = "";
         addBillItemRow(0, 1);
-        alert("सेल सेव हो गई और फॉर्म खाली कर दिया गया!");
+        alert("सेल सेव हो गई!");
     }
 
-    // --- SALESMAN REGISTRATION ---
+    // --- SALESMAN REGISTRATION (Seamless Multi-Registration) ---
+    function syncPositionDefaults() {
+        const role = document.getElementById('sm-position').value;
+        const base = db.roleCommissions?.[role] || DEFAULT_ROLE_COMMISSIONS["Territory Sales Executive"];
+        document.getElementById('sm-custom-shop-comm').placeholder = `Auto (${base.shop}%)`;
+        document.getElementById('sm-custom-cust-comm').placeholder = `Auto (${base.cust}%)`;
+    }
+
     function registerSalesman() {
         const name = document.getElementById('sm-name').value.trim();
         const mobile = document.getElementById('sm-mobile').value.trim();
         if (!name || !mobile) return alert("नाम और मोबाइल नंबर भरें।");
-        const id = "TSH" + String(1001 + db.salesmen.length);
-        const photoFile = document.getElementById('sm-photo').files[0];
 
-        const finishSave = (photoData) => {
-            const newSM = {
-                id, name, mobile,
-                address: document.getElementById('sm-address').value.trim(),
-                aadhaar: "[Aadhaar Redacted]",
-                pan: document.getElementById('sm-pan').value.trim(),
-                bank: document.getElementById('sm-bank').value.trim(),
-                acc: document.getElementById('sm-acc').value.trim(),
-                ifsc: document.getElementById('sm-ifsc').value.trim(),
-                type: document.getElementById('sm-type').value,
-                salary: Number(document.getElementById('sm-salary').value) || 0,
-                photo: photoData || "https://via.placeholder.com/100?text=User",
-                date: new Date().toLocaleDateString('hi-IN')
-            };
+        const maxNum = db.salesmen.reduce((max, s) => {
+            const n = parseInt(String(s.id || "").replace(/\D/g, ""), 10);
+            return (!isNaN(n) && n > max) ? n : max;
+        }, 1000);
+        const id = "TSH" + String(maxNum + 1);
+
+        const newSM = {
+            id, name, mobile,
+            address: document.getElementById('sm-address').value.trim(),
+            aadhaar: "[Aadhaar Redacted]",
+            pan: document.getElementById('sm-pan').value.trim(),
+            bank: document.getElementById('sm-bank').value.trim(),
+            acc: document.getElementById('sm-acc').value.trim(),
+            ifsc: document.getElementById('sm-ifsc').value.trim(),
+            position: document.getElementById('sm-position').value,
+            salary: Number(document.getElementById('sm-salary').value) || 0,
+            customShopComm: document.getElementById('sm-custom-shop-comm').value.trim(),
+            customCustComm: document.getElementById('sm-custom-cust-comm').value.trim(),
+            photo: "https://via.placeholder.com/100?text=User",
+            date: new Date().toLocaleDateString('hi-IN')
+        };
+
+        const photoFile = document.getElementById('sm-photo').files[0];
+        const finalize = () => {
             db.salesmen.push(newSM);
+            ['sm-name','sm-mobile','sm-address','sm-aadhaar','sm-pan','sm-bank','sm-acc','sm-ifsc','sm-salary','sm-custom-shop-comm','sm-custom-cust-comm','sm-photo'].forEach(i => {
+                const el = document.getElementById(i);
+                if (el) el.value = "";
+            });
             saveDB();
             openLetter(newSM);
-            ['sm-name','sm-mobile','sm-address','sm-aadhaar','sm-pan','sm-bank','sm-acc','sm-ifsc','sm-salary','sm-photo'].forEach(i => document.getElementById(i).value = "");
         };
 
         if (photoFile) {
-            const r = new FileReader();
-            r.onload = e => finishSave(e.target.result);
-            r.readAsDataURL(photoFile);
-        } else { finishSave(null); }
+            compressImage(photoFile, 240, dataUrl => { newSM.photo = dataUrl; finalize(); });
+        } else {
+            finalize();
+        }
     }
 
     function openLetter(sm) {
+        const rates = getEmployeeRates(sm);
         document.getElementById('letter-content').innerHTML = `
             <p><strong>दिनांक:</strong> ${sm.date} &nbsp;|&nbsp; <strong>एम्पलाई आईडी:</strong> ${sm.id}</p>
             <p>प्रिय <strong>${sm.name}</strong>,<br>मोबाइल: ${sm.mobile}<br>पता: ${sm.address}</p>
-            <p><strong>Tiwari & Son's Herbals</strong> में आपका <strong>${sm.type}</strong> पर चयन किया गया है।</p>
+            <p><strong>Tiwari & Son's Herbals</strong> में आपको <strong>${rates.role}</strong> के पद पर नियुक्त किया जाता है।</p>
             <ul>
-                <li>दुकानदार कमीशन: ${db.commShop}% | कस्टमर कमीशन: ${db.commCust}%</li>
+                <li>दुकानदार कमीशन: ${rates.shop}% | कस्टमर कमीशन: ${rates.cust}% ${sm.salary > 0 ? `| मासिक सैलरी: ₹${sm.salary}` : ''}</li>
                 <li>बैंक: ${sm.bank} | खाता: ${sm.acc} | IFSC: ${sm.ifsc} | PAN: ${sm.pan}</li>
             </ul>`;
         document.getElementById('letter-modal').style.display = 'block';
     }
 
-    // --- PAYOUTS ---
     function addPayoutEntry() {
         const smId = document.getElementById('pay-salesman').value;
         const type = document.getElementById('pay-type').value;
@@ -941,9 +887,11 @@
         saveDB();
     }
 
-    // --- RENDER ---
     function renderSMDashboardStats() {
         const smId = document.getElementById('sm-dash-selector').value;
+        const sm = db.salesmen.find(s => s.id === smId);
+        const rates = getEmployeeRates(sm);
+        document.getElementById('sm-role-badge').innerText = sm ? `${rates.role} (D: ${rates.shop}% | C: ${rates.cust}%)` : "Territory Sales Executive";
         const mySales = db.sales.filter(x => x.smId === smId);
         const salesAmt = mySales.reduce((a, b) => a + (b.amount || 0), 0);
         const totalQty = mySales.reduce((a, b) => a + (Number(b.qty) || 0), 0);
@@ -961,32 +909,50 @@
     function refreshUI() {
         document.getElementById('header-logo').src = db.logo || DEFAULT_LOGO;
         document.getElementById('gsheet-url').value = db.gsheetUrl || "";
-        document.getElementById('comm-shop').value = db.commShop;
-        document.getElementById('comm-cust').value = db.commCust;
         document.getElementById('bulk-disc-pct').value = db.bulkDiscPct ?? 2;
         document.getElementById('cash-disc-pct').value = db.cashDiscPct ?? 5;
         document.getElementById('case-60').value = db.caseThresholds?.["60ml"] ?? 36;
         document.getElementById('case-100').value = db.caseThresholds?.["100ml"] ?? 20;
         document.getElementById('case-150').value = db.caseThresholds?.["150ml"] ?? 15;
 
+        document.getElementById('role-comm-editor').innerHTML = Object.keys(DEFAULT_ROLE_COMMISSIONS).map(role => {
+            const safe = role.replace(/\W+/g, '_');
+            const c = db.roleCommissions?.[role] || DEFAULT_ROLE_COMMISSIONS[role];
+            return `<div style="border:1px solid #e0e0e0; padding:10px; border-radius:8px;">
+                <strong>${role}</strong>
+                <div class="grid-2">
+                    <div><small>दुकानदार %</small><input type="number" id="role_shop_${safe}" value="${c.shop}" step="0.5"></div>
+                    <div><small>कस्टमर %</small><input type="number" id="role_cust_${safe}" value="${c.cust}" step="0.5"></div>
+                </div>
+            </div>`;
+        }).join('');
+
         document.getElementById('product-list-body').innerHTML = db.products.map((p, i) => `
             <tr><td>${p.size}</td><td>₹${p.mrp}</td><td>₹${p.wholesale}</td><td><button class="btn-danger btn-sm" onclick="deleteProduct(${i})">डिलीट</button></td></tr>`).join('');
 
-        const smOpts = db.salesmen.map(s => `<option value="${s.id}">${s.name} (${s.id})</option>`).join('');
+        const smOpts = db.salesmen.map(s => `<option value="${s.id}">${s.name} (${s.id}) — ${getEmployeeRates(s).role}</option>`).join('');
         const prevDash = document.getElementById('sm-dash-selector').value;
-        document.getElementById('sm-dash-selector').innerHTML = smOpts || `<option value="">कोई सेल्समैन नहीं</option>`;
+        document.getElementById('sm-dash-selector').innerHTML = smOpts || `<option value="">कोई एम्पलाई नहीं</option>`;
         if (prevDash && db.salesmen.some(s => s.id === prevDash)) document.getElementById('sm-dash-selector').value = prevDash;
 
         document.getElementById('sale-salesman').innerHTML = smOpts;
         document.getElementById('pay-salesman').innerHTML = smOpts;
         document.getElementById('tx-sm-filter').innerHTML = smOpts;
-        document.getElementById('adm-sale-sm-filter').innerHTML = `<option value="ALL">सभी सेल्समैन</option>` + smOpts;
+        document.getElementById('adm-sale-sm-filter').innerHTML = `<option value="ALL">सभी एम्पलाई</option>` + smOpts;
 
-        document.querySelector('#salesmen-table tbody').innerHTML = db.salesmen.map((s, idx) => `
-            <tr><td>${s.id}</td><td>${s.name}</td><td>${s.mobile}</td><td>${s.type}</td><td>PAN: ${s.pan}<br>${s.bank} (${s.ifsc})</td><td><button class="btn-sm" onclick='openLetter(db.salesmen[${idx}])'>लेटर</button></td></tr>`).join('');
+        document.querySelector('#salesmen-table tbody').innerHTML = db.salesmen.map((s, idx) => {
+            const rates = getEmployeeRates(s);
+            return `<tr>
+                <td>${s.id}</td><td>${s.name}</td><td><span class="role-pill">${rates.role}</span></td>
+                <td>${rates.shop}% / ${rates.cust}%</td><td>${s.mobile}</td>
+                <td>PAN: ${s.pan}<br>${s.bank} (${s.ifsc})</td>
+                <td><button class="btn-sm" onclick='openLetter(db.salesmen[${idx}])'>लेटर</button></td>
+            </tr>`;
+        }).join('');
 
         let totalSalesAll = 0, totalPayoutAll = 0, totalDueAll = 0;
         const smStats = db.salesmen.map(s => {
+            const rates = getEmployeeRates(s);
             const mySales = db.sales.filter(x => x.smId === s.id);
             const salesAmt = mySales.reduce((a, b) => a + (b.amount || 0), 0);
             const commAmt = mySales.reduce((a, b) => a + (b.commission || 0), 0);
@@ -995,7 +961,7 @@
             const totalEarn = commAmt + bonusAmt;
             const due = totalEarn - paidAmt;
             totalSalesAll += salesAmt; totalPayoutAll += totalEarn; totalDueAll += due;
-            return { ...s, salesAmt, commAmt, bonusAmt, totalEarn, paidAmt, due };
+            return { ...s, role: rates.role, salesAmt, commAmt, bonusAmt, totalEarn, paidAmt, due };
         });
 
         document.getElementById('stat-total-sales').innerText = "₹" + totalSalesAll;
@@ -1003,24 +969,21 @@
         document.getElementById('stat-total-due').innerText = "₹" + totalDueAll;
 
         document.querySelector('#payout-table tbody').innerHTML = smStats.map(s => `
-            <tr><td>${s.id}</td><td>${s.name}</td><td>₹${s.salesAmt}</td><td>₹${s.commAmt}</td><td>₹${s.bonusAmt}</td><td><strong>₹${s.totalEarn}</strong></td><td>₹${s.paidAmt}</td><td style="color:${s.due > 0 ? 'red' : 'green'};font-weight:bold;">₹${s.due}</td></tr>`).join('');
+            <tr><td>${s.id}</td><td>${s.name}</td><td>${s.role}</td><td>₹${s.salesAmt}</td><td>₹${s.commAmt}</td><td>₹${s.bonusAmt}</td><td><strong>₹${s.totalEarn}</strong></td><td>₹${s.paidAmt}</td><td style="color:${s.due > 0 ? 'red' : 'green'};font-weight:bold;">₹${s.due}</td></tr>`).join('');
 
         const top3 = [...smStats].sort((a, b) => b.salesAmt - a.salesAmt).slice(0, 3);
         const badges = ["🥇 1st", "🥈 2nd", "🥉 3rd"];
         const winnersHTML = top3.length ? top3.map((w, i) => `
-            <div class="winner-card">
-                <span class="winner-badge">${badges[i]}</span>
-                <img src="${w.photo}" class="winner-img" alt="${w.name}">
-                <h4>${w.name}</h4>
-                <p>₹${w.salesAmt}</p>
-            </div>`).join('') : "<p>कोई डेटा नहीं</p>";
+            <div class="winner-card"><span class="winner-badge">${badges[i]}</span><img src="${w.photo}" class="winner-img"><h4>${w.name}</h4><p>₹${w.salesAmt}</p></div>`).join('') : "<p>कोई डेटा नहीं</p>";
         document.getElementById('sm-top-winners').innerHTML = winnersHTML;
         document.getElementById('adm-top-winners').innerHTML = winnersHTML;
 
         renderBanners();
+        syncPositionDefaults();
         renderSMDashboardStats();
         renderAdminSales();
         renderSMTransactions();
+        recalculateBill(false);
     }
 
     function renderAdminSales() {
@@ -1030,9 +993,8 @@
         const filtered = db.sales.filter(s => (!smId || smId === 'ALL' || s.smId === smId) && (!from || s.date >= from) && (!to || s.date <= to));
         document.querySelector('#adm-sales-table tbody').innerHTML = filtered.map(s => `
             <tr>
-                <td>${s.date}</td><td>${s.smName} (${s.smId})</td>
-                <td>${s.type === 'shopkeeper' ? 'दुकानदार' : 'कस्टमर'}</td>
-                <td>${s.paymentMode === 'cash' ? 'कैश' : 'पेंडिंग'}</td>
+                <td>${s.date}</td><td>${s.smName} (${s.smId})</td><td>${s.position || 'Territory Sales Executive'}</td>
+                <td>${s.type === 'shopkeeper' ? 'दुकानदार' : 'कस्टमर'}</td><td>${s.paymentMode === 'cash' ? 'कैश' : 'पेंडिंग'}</td>
                 <td>${s.buyerInfo?.name || '-'}</td><td>${s.buyerInfo?.shopName || '-'}</td>
                 <td>${s.buyerInfo?.mobile || '-'}</td><td>${s.buyerInfo?.address || '-'}</td>
                 <td>${(s.items || []).map(x => `${x.size}x${x.qty}`).join(', ')}</td>
@@ -1052,7 +1014,7 @@
         mySales.forEach(s => { totComm += s.commission; rows.push({ date: s.date, id: smId, type: "सेल कमीशन", note: `${s.qty} बोतल`, amount: s.commission }); });
         myPayouts.forEach(p => { if (p.type === 'paid') totPaid += p.amount; else totBonus += p.amount; rows.push({ date: p.date, id: smId, type: p.type, note: p.note || '-', amount: p.amount }); });
         rows.sort((a, b) => a.date.localeCompare(b.date));
-        document.getElementById('tx-summary-header').innerText = `एम्पलाई: ${sm ? sm.name : ''} (${smId})`;
+        document.getElementById('tx-summary-header').innerText = `एम्पलाई: ${sm ? sm.name : ''} (${smId}) — ${getEmployeeRates(sm).role}`;
         document.getElementById('tx-summary-cards').innerHTML = `
             <div style="background:#e8f5e9;padding:10px;border-radius:6px;text-align:center;"><strong>कमीशन:</strong> ₹${totComm}</div>
             <div style="background:#fff3e0;padding:10px;border-radius:6px;text-align:center;"><strong>बोनस/रिवार्ड:</strong> ₹${totBonus}</div>
@@ -1061,9 +1023,9 @@
     }
 
     function exportSalesCSV() {
-        let csv = "तारीख,एम्पलाई,आईडी,प्रकार,पेमेंट,ग्राहक,दुकान,मोबाइल,एड्रेस,आइटम्स,बोतल,डिस्काउंट %,अंतिम राशि,कमीशन\n";
+        let csv = "तारीख,एम्पलाई,आईडी,पोजिशन,प्रकार,पेमेंट,ग्राहक,दुकान,मोबाइल,एड्रेस,आइटम्स,बोतल,डिस्काउंट %,अंतिम राशि,कमीशन\n";
         db.sales.forEach(s => {
-            csv += `${s.date},${s.smName},${s.smId},${s.type},${s.paymentMode || ''},${s.buyerInfo?.name || ''},${s.buyerInfo?.shopName || ''},${s.buyerInfo?.mobile || ''},${s.buyerInfo?.address || ''},"${(s.items||[]).map(x=>`${x.size}x${x.qty}`).join('; ')}",${s.qty},${s.discountPct || 0},${s.amount},${s.commission}\n`;
+            csv += `${s.date},${s.smName},${s.smId},"${s.position || ''}",${s.type},${s.paymentMode || ''},${s.buyerInfo?.name || ''},${s.buyerInfo?.shopName || ''},${s.buyerInfo?.mobile || ''},${s.buyerInfo?.address || ''},"${(s.items||[]).map(x=>`${x.size}x${x.qty}`).join('; ')}",${s.qty},${s.discountPct || 0},${s.amount},${s.commission}\n`;
         });
         const a = document.createElement('a');
         a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
@@ -1071,7 +1033,6 @@
         a.click();
     }
 
-    // Init
     document.getElementById('sale-date').valueAsDate = new Date();
     addBillItemRow(0, 1);
     refreshUI();
