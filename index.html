@@ -47,7 +47,8 @@
             box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 20px;
         }
         .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 15px; }
-        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 15px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
 
         input, select, textarea {
             width: 100%; padding: 10px; margin: 6px 0; border: 1px solid #ccc;
@@ -61,6 +62,43 @@
         .btn-orange { background: var(--secondary); }
         .btn-danger { background: #c62828; }
         .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+        /* Banner Slider */
+        .slider-container {
+            position: relative; width: 100%; max-width: 100%; height: 220px;
+            overflow: hidden; border-radius: 12px; margin-bottom: 20px;
+            background: #e8f5e9; box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+        .slides-track {
+            display: flex; width: 100%; height: 100%; transition: transform 0.6s ease-in-out;
+        }
+        .slide-item {
+            min-width: 100%; height: 100%; position: relative;
+        }
+        .slide-item img {
+            width: 100%; height: 100%; object-fit: cover; display: block;
+        }
+        .slide-dots {
+            position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+            display: flex; gap: 8px;
+        }
+        .slide-dot {
+            width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.6);
+            cursor: pointer; border: 1px solid rgba(0,0,0,0.2);
+        }
+        .slide-dot.active { background: #ff9800; transform: scale(1.2); }
+
+        @media (min-width: 768px) {
+            .slider-container { height: 280px; }
+        }
+
+        /* Personal Stats Boxes */
+        .stat-box {
+            background: #f1f8e9; border-left: 5px solid var(--primary);
+            padding: 15px; border-radius: 8px; text-align: center;
+        }
+        .stat-box h4 { margin: 0 0 6px 0; font-size: 13px; color: #555; }
+        .stat-box h2 { margin: 0; font-size: 22px; color: var(--primary); }
 
         /* Top 3 Winners Circular */
         .winners-row {
@@ -78,6 +116,16 @@
             width: 100px; height: 100px; border-radius: 50%; object-fit: cover;
             border: 4px solid var(--primary); margin: 10px auto; display: block; background: #e0e0e0;
         }
+
+        /* Banner Admin Preview */
+        .banner-admin-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; margin-top: 15px;
+        }
+        .banner-admin-card {
+            border: 1px solid #ddd; border-radius: 8px; overflow: hidden; text-align: center; background: #fafafa;
+        }
+        .banner-admin-card img { width: 100%; height: 110px; object-fit: cover; display: block; }
+        .banner-admin-card button { margin: 8px; }
 
         /* Tables */
         .table-wrap { overflow-x: auto; }
@@ -144,6 +192,31 @@
 
     <!-- Salesman Dashboard -->
     <div id="sm-dashboard" class="tab active">
+        <!-- Auto-Scrolling Banner Slider -->
+        <div class="slider-container">
+            <div class="slides-track" id="banner-track"></div>
+            <div class="slide-dots" id="banner-dots"></div>
+        </div>
+
+        <!-- Personal Sales, Quantity & Commission Summary -->
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:15px;">
+                <h3 style="margin:0; color:var(--primary);">📊 मेरा परफॉर्मेंस (सेल्स, क्वांटिटी & कमीशन)</h3>
+                <div style="min-width:240px;">
+                    <select id="sm-dash-selector" onchange="renderSMDashboardStats()" style="margin:0;"></select>
+                </div>
+            </div>
+            <div class="grid-4" id="sm-personal-stats">
+                <div class="stat-box"><h4>कुल बिक्री (राशि)</h4><h2 id="sm-stat-sales">₹0</h2></div>
+                <div class="stat-box" style="border-color:#0277bd;"><h4>कुल बोतल (Quantity)</h4><h2 id="sm-stat-qty" style="color:#0277bd;">0</h2></div>
+                <div class="stat-box" style="border-color:#e65100;"><h4>कुल कमीशन</h4><h2 id="sm-stat-comm" style="color:#e65100;">₹0</h2></div>
+                <div class="stat-box" style="border-color:#6a1b9a;"><h4>बोनस / रिवार्ड</h4><h2 id="sm-stat-bonus" style="color:#6a1b9a;">₹0</h2></div>
+                <div class="stat-box" style="border-color:#2e7d32;"><h4>कुल पेमेंट मिला</h4><h2 id="sm-stat-paid" style="color:#2e7d32;">₹0</h2></div>
+                <div class="stat-box" style="border-color:#c62828;"><h4>बकाया पेमेंट</h4><h2 id="sm-stat-due" style="color:#c62828;">₹0</h2></div>
+            </div>
+        </div>
+
+        <!-- Top 3 Winners -->
         <div class="card">
             <h2 style="text-align:center; color:var(--primary);">🏆 टॉप 3 बेस्ट सेलर्स</h2>
             <div class="winners-row" id="sm-top-winners"></div>
@@ -267,7 +340,7 @@
         </div>
     </div>
 
-    <!-- Admin Sales Entry (Date-wise Employee Statement + Separate Columns + PDF) -->
+    <!-- Admin Sales Entry -->
     <div id="adm-sales-entry" class="tab">
         <div class="card">
             <h3>सेल्स एंट्री एवं एम्पलाई स्टेटमेंट</h3>
@@ -393,11 +466,24 @@
             </div>
             <div class="card">
                 <h3>Google Sheet सिंक सेटअप</h3>
-                <label>Google Apps Script Web App URL (पहले से सेट है):</label>
+                <label>Google Apps Script Web App URL:</label>
                 <input type="text" id="gsheet-url" placeholder="https://script.google.com/macros/s/..../exec">
                 <button onclick="saveSheetUrl()">URL अपडेट करें</button>
             </div>
         </div>
+
+        <!-- Banner Upload Section -->
+        <div class="card">
+            <h3>🖼️ बैनर स्लाइडर फोटो अपलोड करें (नए प्रोडक्ट / स्कीम के लिए)</h3>
+            <p style="font-size:13px; color:#555;">यहाँ अपलोड की गई फोटो सेल्समैन पोर्टल के डैशबोर्ड पर हर 3 सेकंड में अपने आप स्क्रॉल होंगी।</p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                <input type="file" id="banner-file-input" accept="image/*" style="max-width:300px;">
+                <button onclick="uploadBannerImage()">बैनर फोटो जोड़ें</button>
+            </div>
+            <div class="banner-admin-grid" id="banner-admin-list"></div>
+        </div>
+
+        <!-- Product Size Add/Delete -->
         <div class="card">
             <h3>बोतल क्वांटिटी जोड़ें या डिलीट करें</h3>
             <div class="grid-3">
@@ -447,13 +533,19 @@
 </div>
 
 <script>
-    // आपकी Google Apps Script Web App URL पहले से सेट कर दी गई है
     const DEFAULT_GSHEET_URL = "https://script.google.com/macros/s/AKfycbwDsnFaZFoepo2QBvXfDtU_uNx7LuJy1JjTKb5Yxhch9SpyBP0CPDzodSPks4kHZB5r/exec";
+
+    const DEFAULT_BANNERS = [
+        "https://via.placeholder.com/1200x300/1b5e20/ffffff?text=Tiwari+%26+Son's+Herbals+%7C+JODO+DARD+Ayurvedic+Oil",
+        "https://via.placeholder.com/1200x300/e65100/ffffff?text=New+Launch+Scheme+%7C+Extra+Bonus+For+Top+Sellers",
+        "https://via.placeholder.com/1200x300/004d40/ffffff?text=Available+in+60ml+%7C+100ml+%7C+150ml+%7C+200ml"
+    ];
 
     let db = JSON.parse(localStorage.getItem('tiwari_herbals_db')) || {
         commShop: 15,
         commCust: 25,
         gsheetUrl: DEFAULT_GSHEET_URL,
+        banners: [...DEFAULT_BANNERS],
         products: [
             { size: "60ml", price: 150 },
             { size: "100ml", price: 240 },
@@ -464,15 +556,75 @@
         payouts: []
     };
 
-    // यदि पहले से सेव डेटा में URL खाली हो, तो डिफ़ॉल्ट URL सेट करें
-    if (!db.gsheetUrl) {
-        db.gsheetUrl = DEFAULT_GSHEET_URL;
-        localStorage.setItem('tiwari_herbals_db', JSON.stringify(db));
-    }
+    if (!db.gsheetUrl) db.gsheetUrl = DEFAULT_GSHEET_URL;
+    if (!db.banners || db.banners.length === 0) db.banners = [...DEFAULT_BANNERS];
 
     function saveDB() {
         localStorage.setItem('tiwari_herbals_db', JSON.stringify(db));
         refreshUI();
+    }
+
+    // --- BANNER SLIDER LOGIC ---
+    let currentSlide = 0;
+    let sliderInterval = null;
+
+    function renderBanners() {
+        const track = document.getElementById('banner-track');
+        const dots = document.getElementById('banner-dots');
+        const list = document.getElementById('banner-admin-list');
+
+        const activeBanners = (db.banners && db.banners.length > 0) ? db.banners : DEFAULT_BANNERS;
+
+        track.innerHTML = activeBanners.map(img => `<div class="slide-item"><img src="${img}" alt="Banner"></div>`).join('');
+        dots.innerHTML = activeBanners.map((_, i) => `<span class="slide-dot ${i === 0 ? 'active' : ''}" onclick="goToSlide(${i})"></span>`).join('');
+
+        list.innerHTML = activeBanners.map((img, i) => `
+            <div class="banner-admin-card">
+                <img src="${img}" alt="Banner ${i+1}">
+                <button class="btn-danger btn-sm" onclick="deleteBanner(${i})">हटाएं (Delete)</button>
+            </div>
+        `).join('');
+
+        currentSlide = 0;
+        updateSlidePosition();
+        if (sliderInterval) clearInterval(sliderInterval);
+        sliderInterval = setInterval(() => {
+            currentSlide = (currentSlide + 1) % activeBanners.length;
+            updateSlidePosition();
+        }, 3000);
+    }
+
+    function goToSlide(index) {
+        currentSlide = index;
+        updateSlidePosition();
+    }
+
+    function updateSlidePosition() {
+        const track = document.getElementById('banner-track');
+        const dotEls = document.querySelectorAll('.slide-dot');
+        if (track) track.style.transform = `translateX(-${currentSlide * 100}%)`;
+        dotEls.forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+    }
+
+    function uploadBannerImage() {
+        const fileInput = document.getElementById('banner-file-input');
+        if (!fileInput.files || !fileInput.files[0]) return alert("कृपया पहले एक फोटो चुनें।");
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            db.banners.push(e.target.result);
+            fileInput.value = "";
+            saveDB();
+            alert("बैनर फोटो सफलतापूर्वक जुड़ गई!");
+        };
+        reader.readAsDataURL(fileInput.files[0]);
+    }
+
+    function deleteBanner(index) {
+        if (db.banners.length <= 1) return alert("कम से कम 1 बैनर फोटो होना जरूरी है।");
+        if (confirm("क्या आप इस बैनर फोटो को हटाना चाहते हैं?")) {
+            db.banners.splice(index, 1);
+            saveDB();
+        }
     }
 
     // --- ADMIN LOGIN / LOGOUT ---
@@ -576,7 +728,7 @@
             db.salesmen.push(newSM);
             saveDB();
             openLetter(newSM);
-            ['sm-name','sm-mobile','sm-address','sm-aadhaar','sm-pan','sm-bank','sm-acc','sm-ifsc','sm-salary'].forEach(i => document.getElementById(i).value = "");
+            ['sm-name','sm-mobile','sm-address','sm-aadhaar','sm-pan','sm-bank','sm-acc','sm-ifsc','sm-salary','sm-photo'].forEach(i => document.getElementById(i).value = "");
         };
 
         if (photoInput.files && photoInput.files[0]) {
@@ -610,7 +762,7 @@
         document.getElementById('letter-modal').style.display = 'block';
     }
 
-    // --- SALES ---
+    // --- SALES (with AUTO-CLEAR after Save) ---
     function toggleBuyerFields() {
         const type = document.getElementById('sale-type').value;
         document.getElementById('buyer-shop').style.display = type === 'shopkeeper' ? 'grid' : 'none';
@@ -622,6 +774,14 @@
         if (db.products[idx]) {
             document.getElementById('sale-amount').value = db.products[idx].price * qty;
         }
+    }
+    function clearSaleForm() {
+        ['shop-name', 'shop-owner', 'shop-mobile', 'shop-address', 'cust-name', 'cust-mobile', 'cust-address', 'cust-for'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = "";
+        });
+        document.getElementById('sale-qty').value = 1;
+        updateSalePrice();
     }
     function addSale() {
         const smId = document.getElementById('sale-salesman').value;
@@ -660,6 +820,9 @@
                 body: JSON.stringify(record)
             }).catch(e => console.log("Sheet Sync Error:", e));
         }
+
+        // फॉर्म से सभी जानकारी अपने आप खाली (Blank) हो जाएगी
+        clearSaleForm();
         alert("सेल सफलतापूर्वक दर्ज की गई और Google Sheet में भेजी गई!");
     }
 
@@ -676,6 +839,34 @@
         saveDB();
     }
 
+    // --- SALESMAN PERSONAL DASHBOARD STATS ---
+    function renderSMDashboardStats() {
+        const smId = document.getElementById('sm-dash-selector').value;
+        if (!smId) {
+            document.getElementById('sm-stat-sales').innerText = "₹0";
+            document.getElementById('sm-stat-qty').innerText = "0";
+            document.getElementById('sm-stat-comm').innerText = "₹0";
+            document.getElementById('sm-stat-bonus').innerText = "₹0";
+            document.getElementById('sm-stat-paid').innerText = "₹0";
+            document.getElementById('sm-stat-due').innerText = "₹0";
+            return;
+        }
+        const mySales = db.sales.filter(x => x.smId === smId);
+        const salesAmt = mySales.reduce((a, b) => a + b.amount, 0);
+        const totalQty = mySales.reduce((a, b) => a + (Number(b.qty) || 0), 0);
+        const commAmt = mySales.reduce((a, b) => a + b.commission, 0);
+        const bonusAmt = db.payouts.filter(p => p.smId === smId && (p.type === 'bonus' || p.type === 'reward')).reduce((a, b) => a + b.amount, 0);
+        const paidAmt = db.payouts.filter(p => p.smId === smId && p.type === 'paid').reduce((a, b) => a + b.amount, 0);
+        const due = (commAmt + bonusAmt) - paidAmt;
+
+        document.getElementById('sm-stat-sales').innerText = "₹" + salesAmt;
+        document.getElementById('sm-stat-qty').innerText = totalQty + " बोतल";
+        document.getElementById('sm-stat-comm').innerText = "₹" + commAmt;
+        document.getElementById('sm-stat-bonus').innerText = "₹" + bonusAmt;
+        document.getElementById('sm-stat-paid').innerText = "₹" + paidAmt;
+        document.getElementById('sm-stat-due').innerText = "₹" + due;
+    }
+
     // --- RENDER UI ---
     function refreshUI() {
         document.getElementById('comm-shop').value = db.commShop;
@@ -689,6 +880,14 @@
 
         const smOpts = db.salesmen.map(s => `<option value="${s.id}">${s.name} (${s.id})</option>`).join('');
         const smOptsAll = `<option value="ALL">सभी सेल्समैन (All)</option>` + smOpts;
+
+        // Retain currently selected values where helpful
+        const prevDashSel = document.getElementById('sm-dash-selector').value;
+        document.getElementById('sm-dash-selector').innerHTML = smOpts || `<option value="">कोई सेल्समैन नहीं</option>`;
+        if (prevDashSel && db.salesmen.some(s => s.id === prevDashSel)) {
+            document.getElementById('sm-dash-selector').value = prevDashSel;
+        }
+
         document.getElementById('sale-salesman').innerHTML = smOpts;
         document.getElementById('pay-salesman').innerHTML = smOpts;
         document.getElementById('tx-sm-filter').innerHTML = smOpts;
@@ -737,6 +936,8 @@
         document.getElementById('sm-top-winners').innerHTML = winnersHTML;
         document.getElementById('adm-top-winners').innerHTML = winnersHTML;
 
+        renderBanners();
+        renderSMDashboardStats();
         renderAdminSales();
         renderSMTransactions();
     }
