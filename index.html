@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tiwari & Son's Herbals — सेल्स एवं कमीशन पोर्टल</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         :root {
             --primary: #1b5e20;
@@ -120,7 +121,7 @@
             display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
         }
         .badge-full { background: #e8f5e9; color: #1b5e20; padding: 2px 8px; border-radius: 10px; font-weight: 700; font-size: 12px; }
-        .badge-half { background: #fff8e1; color: #e65100; padding: 2px 8px; border-radius: 10px; font-weight: 700; font-size: 12px; }
+        .badge-dep  { background: #fff8e1; color: #e65100; padding: 2px 8px; border-radius: 10px; font-weight: 700; font-size: 12px; }
         .badge-due  { background: #ffebee; color: #c62828; padding: 2px 8px; border-radius: 10px; font-weight: 700; font-size: 12px; }
 
         .bill-items-box { background: #f8fbf9; border: 1px solid #c8e6c9; border-radius: 8px; padding: 12px; margin-top: 10px; }
@@ -141,17 +142,18 @@
 
         .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; overflow-y: auto; padding: 20px; }
         .modal-box { background: white; max-width: 380px; margin: 80px auto; padding: 25px; border-radius: 10px; text-align: center; }
-        .letter-paper { background: white; max-width: 820px; margin: auto; padding: 32px; border: 2px solid var(--primary); line-height: 1.65; border-radius: 8px; }
+        .letter-paper { background: white; max-width: 900px; margin: auto; padding: 28px; border: 2px solid var(--primary); line-height: 1.6; border-radius: 8px; }
 
+        #print-portal-root { display: none; }
         @media print {
-            body * { visibility: hidden; }
-            .print-active, .print-active * { visibility: visible; }
-            .print-active { position: absolute; left: 0; top: 0; width: 100%; border: none; box-shadow: none; }
-            .no-print { display: none !important; }
+            body > header, body > nav, body > .container, body > .modal { display: none !important; }
+            #print-portal-root { display: block !important; padding: 16px; background: #fff; color: #000; }
         }
     </style>
 </head>
 <body>
+
+<div id="print-portal-root"></div>
 
 <header>
     <div class="brand-wrap">
@@ -239,16 +241,14 @@
                 </div>
             </div>
 
-            <!-- Auto-Lookup Status Box -->
             <div id="lookup-status-bar" class="lookup-banner" style="display:none;">
                 <span id="lookup-status-text"></span>
                 <div style="display:flex; gap:8px;">
-                    <button type="button" class="btn-blue btn-sm" onclick="openBuyerLedgerBySelected()">📄 पुरानी हिस्ट्री देखें / प्रिंट</button>
+                    <button type="button" class="btn-blue btn-sm" onclick="openBuyerLedgerBySelected()">📄 पुरानी हिस्ट्री / PDF</button>
                     <button type="button" class="btn-sm" style="background:#546e7a;" onclick="clearBuyerSelection()">नया बनाएं</button>
                 </div>
             </div>
 
-            <!-- Buyer Details -->
             <div id="buyer-shop" class="grid-2" style="background:#f9f9f9; padding:10px; border-radius:6px; margin-top:8px;">
                 <input type="text" id="shop-name" placeholder="दुकान का नाम *" oninput="handleBuyerTyping()">
                 <input type="text" id="shop-owner" placeholder="दुकानदार का नाम *" oninput="handleBuyerTyping()">
@@ -263,7 +263,6 @@
                 <input type="text" id="cust-for" placeholder="ऑयल किसके लिए खरीदा गया">
             </div>
 
-            <!-- Multi-size Bill Items -->
             <div class="bill-items-box">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
                     <strong>बोतल साइज एवं क्वांटिटी:</strong>
@@ -272,25 +271,23 @@
                 <div id="bill-items-container"></div>
             </div>
 
-            <!-- Discounts -->
             <div class="grid-3" style="margin-top:12px;">
-                <div><label>ऑटो बल्क डिस्काउंट (%):</label><input type="number" id="auto-bulk-disc" readonly style="background:#eee;"></div>
+                <div><label>ऑटो पेटी डिस्काउंट (%):</label><input type="number" id="auto-bulk-disc" readonly style="background:#eee;"></div>
                 <div><label>ऑटो कैश डिस्काउंट (%):</label><input type="number" id="auto-cash-disc" readonly style="background:#eee;"></div>
                 <div><label>कुल डिस्काउंट % (मैनुअल बदल सकते हैं):</label><input type="number" id="manual-disc-pct" value="0" min="0" max="100" step="0.5" oninput="recalculateBill(false)"></div>
             </div>
 
-            <!-- Payment Deposit / Half / Full / Pending -->
             <div class="grid-3" style="margin-top:8px;">
                 <div>
-                    <label>पेमेंट स्थिति (Cash / Half / Pending):</label>
-                    <select id="sale-payment-mode" onchange="handlePaymentModeChange()">
-                        <option value="pending">पेंडिंग (₹0 जमा - कैश डिस्काउंट नहीं)</option>
-                        <option value="half">आधा / आंशिक जमा (Half / Partial Deposit)</option>
-                        <option value="cash">पूरा कैश जमा (Full Cash - कैश डिस्काउंट लागू)</option>
+                    <label>पेमेंट स्थिति:</label>
+                    <select id="sale-payment-mode" onchange="recalculateBill(true)">
+                        <option value="pending">पेंडिंग (₹0 डिपॉजिट)</option>
+                        <option value="deposit">डिपॉजिट अमाउंट (आंशिक जमा)</option>
+                        <option value="cash">पूरा कैश जमा (Full Cash)</option>
                     </select>
                 </div>
                 <div>
-                    <label>जमा की गई राशि (Deposited ₹):</label>
+                    <label>डिपॉजिट अमाउंट (जमा राशि ₹):</label>
                     <input type="number" id="sale-deposit-amt" value="0" min="0" oninput="recalculateBill(false)">
                 </div>
                 <div>
@@ -302,9 +299,10 @@
             <div class="summary-box">
                 <div class="summary-line"><span>कुल बोतलें:</span><strong id="bill-total-qty">0</strong></div>
                 <div class="summary-line"><span>सब-टोटल:</span><strong id="bill-subtotal">₹0</strong></div>
+                <div class="summary-line"><span>डिस्काउंट प्रकार:</span><strong id="bill-disc-label">कोई डिस्काउंट नहीं</strong></div>
                 <div class="summary-line"><span>डिस्काउंट राशि:</span><strong id="bill-disc-amt" style="color:#c62828;">₹0</strong></div>
                 <div class="summary-line" style="font-size:17px; border-top:1px solid #ffd54f; padding-top:6px;">
-                    <span>अंतिम बिल राशि:</span><strong id="bill-final-amt" style="color:var(--primary);">₹0</strong>
+                    <span>डिस्काउंट काटकर नेट बिल:</span><strong id="bill-final-amt" style="color:var(--primary);">₹0</strong>
                 </div>
                 <small id="bulk-status-note" style="color:#1b5e20; display:block; margin-top:4px;"></small>
             </div>
@@ -321,7 +319,7 @@
                 <div><label>कब से:</label><input type="date" id="tx-from" onchange="renderSMTransactions()"></div>
                 <div><label>कब तक:</label><input type="date" id="tx-to" onchange="renderSMTransactions()"></div>
             </div>
-            <button class="btn-orange" onclick="printSection('tx-print-area')">📄 PDF डाउनलोड / प्रिंट करें</button>
+            <button class="btn-orange" onclick="printElementById('tx-print-area', 'Employee_Payment_Statement')">📄 प्रिंट / PDF डाउनलोड</button>
             <div id="tx-print-area" style="margin-top:15px;">
                 <div style="text-align:center; margin-bottom:10px;">
                     <h3 style="margin:0; color:var(--primary);">Tiwari & Son's Herbals — पेमेंट ट्रांजेक्शन स्टेटमेंट</h3>
@@ -359,15 +357,15 @@
                 <div><label>कब से:</label><input type="date" id="adm-filter-from" onchange="renderAdminSales()"></div>
                 <div><label>कब तक:</label><input type="date" id="adm-filter-to" onchange="renderAdminSales()"></div>
             </div>
-            <button class="btn-orange" onclick="printSection('adm-sales-print-area')">📄 PDF डाउनलोड</button>
+            <button class="btn-orange" onclick="printElementById('adm-sales-print-area', 'Sales_Statement')">📄 प्रिंट / PDF</button>
             <button onclick="exportSalesCSV()">📊 CSV डाउनलोड</button>
             <div id="adm-sales-print-area" style="margin-top:15px;">
                 <div class="table-wrap">
                     <table id="adm-sales-table">
                         <thead>
                             <tr>
-                                <th>तारीख</th><th>एम्पलाई (ID)</th><th>प्रकार</th><th>ग्राहक</th><th>दुकान</th>
-                                <th>मोबाइल</th><th>ऑर्डर #</th><th>आइटम्स</th><th>बिल राशि</th><th>जमा ₹</th><th>बकाया ₹</th><th>स्टेटस</th><th>कमीशन</th>
+                                <th>तारीख</th><th>एम्पलाई</th><th>प्रकार</th><th>ग्राहक / दुकान</th><th>मोबाइल</th>
+                                <th>ऑर्डर #</th><th>सब-टोटल</th><th>डिस्काउंट</th><th>नेट बिल</th><th>डिपॉजिट</th><th>बकाया</th><th>कमीशन</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -377,29 +375,28 @@
         </div>
     </div>
 
-    <!-- Admin Repeat Buyers Ledger -->
     <div id="adm-buyers" class="tab">
         <div class="card">
-            <h3>📒 ग्राहक / दुकानदार रिपीट ऑर्डर एवं बकाया लेज़र (डुप्लीकेट-फ्री)</h3>
+            <h3>📒 ग्राहक / दुकानदार रिपीट ऑर्डर एवं बकाया लेज़र</h3>
             <div class="grid-3">
-                <input type="text" id="buyer-search-input" placeholder="नाम या मोबाइल नंबर से खोजें..." oninput="renderBuyersLedger()">
+                <input type="text" id="buyer-search-input" placeholder="नाम, दुकान या मोबाइल से खोजें..." oninput="renderBuyersLedger()">
                 <select id="buyer-type-filter" onchange="renderBuyersLedger()">
-                    <option value="ALL">सभी (दुकानदार + कस्टमर)</option>
-                    <option value="shopkeeper">सिर्फ दुकानदार</option>
-                    <option value="customer">सिर्फ डायरेक्ट कस्टमर</option>
+                    <option value="ALL">सभी</option>
+                    <option value="shopkeeper">दुकानदार</option>
+                    <option value="customer">कस्टमर</option>
                 </select>
                 <select id="buyer-status-filter" onchange="renderBuyersLedger()">
-                    <option value="ALL">सभी पेमेंट स्टेटस</option>
-                    <option value="due">बकाया वाले (Half / Pending)</option>
-                    <option value="full">पूरा जमा (Full)</option>
+                    <option value="ALL">सभी</option>
+                    <option value="due">बकाया वाले</option>
+                    <option value="full">पूरा जमा</option>
                 </select>
             </div>
             <div class="table-wrap">
                 <table id="buyers-ledger-table">
                     <thead>
                         <tr>
-                            <th>प्रकार</th><th>नाम / दुकान</th><th>मोबाइल</th><th>ऑर्डर संख्या</th>
-                            <th>कुल बिल ₹</th><th>जमा ₹</th><th>बकाया ₹</th><th>स्टेटस</th><th>बकाया जमा करें</th><th>हिस्ट्री / प्रिंट</th>
+                            <th>प्रकार</th><th>नाम / दुकान</th><th>मोबाइल</th><th>ऑर्डर #</th>
+                            <th>नेट बिल ₹</th><th>डिपॉजिट ₹</th><th>बकाया ₹</th><th>स्टेटस</th><th>जमा करें</th><th>PDF / शेयर</th>
                         </tr>
                     </thead>
                     <tbody></tbody>
@@ -497,9 +494,9 @@
         </div>
         <div class="grid-2">
             <div class="card">
-                <h3>बल्क पेटी एवं कैश डिस्काउंट</h3>
+                <h3>पेटी एवं कैश डिस्काउंट</h3>
                 <div class="grid-2">
-                    <div><label>बल्क डिस्काउंट (%):</label><input type="number" id="bulk-disc-pct" step="0.5"></div>
+                    <div><label>पेटी डिस्काउंट (%):</label><input type="number" id="bulk-disc-pct" step="0.5"></div>
                     <div><label>कैश डिस्काउंट (%):</label><input type="number" id="cash-disc-pct" step="0.5"></div>
                     <div><label>60ml पेटी:</label><input type="number" id="case-60"></div>
                     <div><label>100ml पेटी:</label><input type="number" id="case-100"></div>
@@ -551,30 +548,25 @@
             <p style="margin:5px 0;"><strong>नियुक्ति एवं ज्वाइनिंग पत्र (OFFER & JOINING LETTER)</strong></p>
         </div>
         <div id="letter-content" style="margin-top:20px;"></div>
-        <div style="margin-top:40px; display:flex; justify-content:space-between;">
-            <div><strong>हस्ताक्षर (कर्मचारी)</strong></div>
-            <div><strong>अधिकृत हस्ताक्षर (Tiwari & Son's Herbals)</strong></div>
-        </div>
     </div>
     <div class="no-print" style="text-align:center; margin-top:15px;">
-        <button onclick="printSection('letter-paper-print')">🖨️ प्रिंट / PDF</button>
+        <button onclick="printElementById('letter-paper-print', 'Joining_Letter')">🖨️ प्रिंट / PDF</button>
         <button class="btn-danger" onclick="document.getElementById('letter-modal').style.display='none'">बंद करें</button>
     </div>
 </div>
 
-<!-- BUYER HISTORY PRINT / SHARE MODAL -->
 <div id="buyer-history-modal" class="modal">
     <div class="letter-paper" id="buyer-history-print">
         <div style="text-align:center; border-bottom:2px solid var(--primary); padding-bottom:10px;">
             <h2 style="margin:0; color:var(--primary);">Tiwari & Son's Herbals</h2>
-            <p style="margin:4px 0;"><strong>ग्राहक / दुकानदार ऑर्डर एवं पेमेंट हिस्ट्री स्टेटमेंट</strong></p>
+            <p style="margin:4px 0;"><strong>ग्राहक / दुकानदार ऑर्डर, डिस्काउंट एवं डिपॉजिट हिस्ट्री स्टेटमेंट</strong></p>
         </div>
         <div id="buyer-history-content" style="margin-top:15px;"></div>
     </div>
     <div class="no-print" style="text-align:center; margin-top:15px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
-        <button onclick="printSection('buyer-history-print')">🖨️ प्रिंट / PDF</button>
-        <button class="btn-orange" onclick="shareBuyerHistoryWhatsApp()">📲 WhatsApp शेयर</button>
-        <button class="btn-blue" onclick="copyBuyerHistoryText()">📋 कॉपी करें</button>
+        <button onclick="printElementById('buyer-history-print', activePdfFilename)">🖨️ प्रिंट करें</button>
+        <button class="btn-blue" onclick="downloadBuyerPDF()">⬇️ PDF डाउनलोड</button>
+        <button class="btn-orange" onclick="shareBuyerPDFWhatsApp()">📲 WhatsApp PDF शेयर</button>
         <button class="btn-danger" onclick="document.getElementById('buyer-history-modal').style.display='none'">बंद करें</button>
     </div>
 </div>
@@ -595,7 +587,7 @@
         "Salaried Sales Executive": { shop: 8, cust: 12 }
     };
 
-    let db = JSON.parse(localStorage.getItem('tiwari_herbals_db_v4')) || {
+    let db = JSON.parse(localStorage.getItem('tiwari_herbals_db_v5')) || {
         logo: DEFAULT_LOGO,
         roleCommissions: JSON.parse(JSON.stringify(DEFAULT_ROLE_COMMISSIONS)),
         bulkDiscPct: 2,
@@ -609,52 +601,45 @@
             { size: "150ml", mrp: 510, wholesale: 380 }
         ],
         salesmen: [],
-        buyers: [],   // Duplicate-free repeat customer/shopkeeper profiles
+        buyers: [],
         sales: [],
         payouts: []
     };
 
     let activeLookupBuyerKey = null;
     let activeShareText = "";
+    let activePdfFilename = "Tiwari_Herbals_Statement.pdf";
 
     function saveDB() {
-        try {
-            localStorage.setItem('tiwari_herbals_db_v4', JSON.stringify(db));
-        } catch (e) {
-            alert("स्टोरेज फुल हो गया है—छोटी फोटो इस्तेमाल करें।");
-        }
+        try { localStorage.setItem('tiwari_herbals_db_v5', JSON.stringify(db)); }
+        catch (e) { alert("स्टोरेज फुल हो गया है।"); }
         refreshUI();
     }
 
     function normalizePhone(p) {
-        const digits = String(p || "").replace(/\D/g, "");
-        return digits.length >= 10 ? digits.slice(-10) : digits;
+        const d = String(p || "").replace(/\D/g, "");
+        return d.length >= 10 ? d.slice(-10) : d;
     }
-
     function makeBuyerKey(type, mobile, name, shopName) {
         const phone = normalizePhone(mobile);
         if (phone) return `${type}|${phone}`;
-        const label = (type === "shopkeeper" ? (shopName || name) : name).trim().toLowerCase();
-        return `${type}|name:${label}`;
+        return `${type}|name:${(type === "shopkeeper" ? (shopName || name) : name).trim().toLowerCase()}`;
     }
-
     function compressImage(file, maxSize, callback) {
         const reader = new FileReader();
         reader.onload = e => {
             const img = new Image();
             img.onload = () => {
-                const canvas = document.createElement('canvas');
-                const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
-                canvas.width = Math.round(img.width * scale);
-                canvas.height = Math.round(img.height * scale);
-                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-                callback(canvas.toDataURL('image/jpeg', 0.72));
+                const c = document.createElement('canvas');
+                const s = Math.min(1, maxSize / Math.max(img.width, img.height));
+                c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+                c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                callback(c.toDataURL('image/jpeg', 0.72));
             };
             img.src = e.target.result;
         };
         reader.readAsDataURL(file);
     }
-
     function getEmployeeRates(sm) {
         const role = sm?.position || "Territory Sales Executive";
         const base = db.roleCommissions?.[role] || DEFAULT_ROLE_COMMISSIONS["Territory Sales Executive"];
@@ -665,18 +650,67 @@
         };
     }
 
-    // --- AUTO-LOOKUP FOR REPEAT ORDERS ---
+    // --- PRINT & PDF (Blank PDF Fix) ---
+    function printElementById(elementId, filename = "Statement") {
+        const src = document.getElementById(elementId);
+        if (!src) return;
+        const root = document.getElementById('print-portal-root');
+        root.innerHTML = src.innerHTML;
+        document.title = filename;
+        setTimeout(() => {
+            window.print();
+            setTimeout(() => { root.innerHTML = ""; }, 600);
+        }, 120);
+    }
+
+    async function buildBuyerPdfBlob() {
+        const el = document.getElementById('buyer-history-print');
+        const opt = {
+            margin: 8,
+            filename: activePdfFilename,
+            image: { type: 'jpeg', quality: 0.95 },
+            html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+        return await html2pdf().set(opt).from(el).outputPdf('blob');
+    }
+
+    async function downloadBuyerPDF() {
+        const blob = await buildBuyerPdfBlob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = activePdfFilename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+
+    async function shareBuyerPDFWhatsApp() {
+        try {
+            const blob = await buildBuyerPdfBlob();
+            const file = new File([blob], activePdfFilename, { type: 'application/pdf' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({
+                    title: 'Tiwari & Son\'s Herbals — Statement PDF',
+                    text: activeShareText,
+                    files: [file]
+                });
+                return;
+            }
+        } catch (e) { console.log(e); }
+        await downloadBuyerPDF();
+        window.open("https://wa.me/?text=" + encodeURIComponent(activeShareText + "\n(PDF डाउनलोड हो गई है, कृपया WhatsApp में अटैच करें।)"), "_blank");
+    }
+
+    // --- AUTO-LOOKUP ---
     function refreshBuyerSelect() {
         const type = document.getElementById('sale-type').value;
         const sel = document.getElementById('buyer-existing-select');
         const list = (db.buyers || []).filter(b => b.type === type);
         sel.innerHTML = `<option value="">-- नया ${type === 'shopkeeper' ? 'दुकानदार' : 'कस्टमर'} --</option>` +
-            list.map(b => `<option value="${b.key}">${type === 'shopkeeper' ? `${b.shopName || b.name} (${b.name})` : b.name} — ${b.mobile || 'No Mob'} [${b.orderCount} ऑर्डर]</option>`).join('');
-        if (activeLookupBuyerKey && list.some(b => b.key === activeLookupBuyerKey)) {
-            sel.value = activeLookupBuyerKey;
-        }
+            list.map(b => `<option value="${b.key}">${type === 'shopkeeper' ? `${b.shopName || b.name} (${b.name})` : b.name} — ${b.mobile || ''} [${b.orderCount} ऑर्डर]</option>`).join('');
+        if (activeLookupBuyerKey && list.some(b => b.key === activeLookupBuyerKey)) sel.value = activeLookupBuyerKey;
     }
-
     function selectExistingBuyer(key) {
         if (!key) { clearBuyerSelection(); return; }
         const b = (db.buyers || []).find(x => x.key === key);
@@ -695,68 +729,48 @@
         }
         renderLookupBar(b);
     }
-
     function handleBuyerTyping() {
         const type = document.getElementById('sale-type').value;
         const mobile = type === 'shopkeeper' ? document.getElementById('shop-mobile').value : document.getElementById('cust-mobile').value;
         const name = type === 'shopkeeper' ? document.getElementById('shop-owner').value : document.getElementById('cust-name').value;
-        const shopName = type === 'shopkeeper' ? document.getElementById('shop-name').value : "";
-
         const phone = normalizePhone(mobile);
         let match = null;
-        if (phone.length >= 10) {
-            match = (db.buyers || []).find(b => b.type === type && normalizePhone(b.mobile) === phone);
-        } else if (name.trim().length >= 3) {
+        if (phone.length >= 10) match = (db.buyers || []).find(b => b.type === type && normalizePhone(b.mobile) === phone);
+        else if (name.trim().length >= 3) {
             const q = name.trim().toLowerCase();
             match = (db.buyers || []).find(b => b.type === type && ((b.name || "").toLowerCase().includes(q) || (b.shopName || "").toLowerCase().includes(q)));
         }
-
-        if (match) {
-            activeLookupBuyerKey = match.key;
-            document.getElementById('buyer-existing-select').value = match.key;
-            renderLookupBar(match);
-        } else {
-            activeLookupBuyerKey = null;
-            document.getElementById('lookup-status-bar').style.display = 'none';
-        }
+        if (match) { activeLookupBuyerKey = match.key; document.getElementById('buyer-existing-select').value = match.key; renderLookupBar(match); }
+        else { activeLookupBuyerKey = null; document.getElementById('lookup-status-bar').style.display = 'none'; }
     }
-
     function renderLookupBar(b) {
         const due = Math.max(0, (b.totalBill || 0) - (b.totalPaid || 0));
         document.getElementById('lookup-status-bar').style.display = 'flex';
         document.getElementById('lookup-status-text').innerHTML =
-            `✅ पुराना रिकॉर्ड मिला: <strong>${b.type === 'shopkeeper' ? `${b.shopName} (${b.name})` : b.name}</strong> | ` +
-            `कुल ऑर्डर: <strong>${b.orderCount}</strong> | कुल बिल: <strong>₹${b.totalBill}</strong> | ` +
-            `जमा: <strong>₹${b.totalPaid}</strong> | बकाया: <strong style="color:#c62828;">₹${due}</strong>`;
+            `✅ पुराना रिकॉर्ड: <strong>${b.type === 'shopkeeper' ? `${b.shopName} (${b.name})` : b.name}</strong> | ऑर्डर: <strong>${b.orderCount}</strong> | नेट बिल: <strong>₹${b.totalBill}</strong> | डिपॉजिट: <strong>₹${b.totalPaid}</strong> | बकाया: <strong style="color:#c62828;">₹${due}</strong>`;
     }
-
     function clearBuyerSelection() {
         activeLookupBuyerKey = null;
         document.getElementById('buyer-existing-select').value = "";
         document.getElementById('lookup-status-bar').style.display = 'none';
         ['shop-name','shop-owner','shop-mobile','shop-address','cust-name','cust-mobile','cust-address','cust-for'].forEach(id => document.getElementById(id).value = "");
     }
-
-    function openBuyerLedgerBySelected() {
-        if (activeLookupBuyerKey) openBuyerHistoryModal(activeLookupBuyerKey);
-    }
+    function openBuyerLedgerBySelected() { if (activeLookupBuyerKey) openBuyerHistoryModal(activeLookupBuyerKey); }
 
     // --- LOGO & BANNERS ---
     function uploadLogo() {
         const f = document.getElementById('logo-file-input').files[0];
         if (!f) return alert("लोगो फोटो चुनें।");
-        compressImage(f, 180, dataUrl => { db.logo = dataUrl; saveDB(); alert("लोगो सेव हो गया!"); });
+        compressImage(f, 180, d => { db.logo = d; saveDB(); alert("लोगो सेव हो गया!"); });
     }
     function resetLogo() { db.logo = DEFAULT_LOGO; saveDB(); }
-
     let currentSlide = 0, sliderInterval = null;
     function renderBanners() {
         const active = (db.banners && db.banners.length) ? db.banners : DEFAULT_BANNERS;
         document.getElementById('banner-track').innerHTML = active.map(img => `<div class="slide-item"><img src="${img}"></div>`).join('');
         document.getElementById('banner-dots').innerHTML = active.map((_, i) => `<span class="slide-dot ${i === 0 ? 'active' : ''}" onclick="goToSlide(${i})"></span>`).join('');
         document.getElementById('banner-admin-list').innerHTML = active.map((img, i) => `<div class="banner-admin-card"><img src="${img}"><button class="btn-danger btn-sm" onclick="deleteBanner(${i})">हटाएं</button></div>`).join('');
-        currentSlide = 0;
-        updateSlidePosition();
+        currentSlide = 0; updateSlidePosition();
         if (sliderInterval) clearInterval(sliderInterval);
         sliderInterval = setInterval(() => { currentSlide = (currentSlide + 1) % active.length; updateSlidePosition(); }, 3000);
     }
@@ -801,12 +815,6 @@
         document.getElementById(tabId).classList.add('active');
         btn.classList.add('active');
     }
-    function printSection(id) {
-        document.querySelectorAll('.print-active').forEach(el => el.classList.remove('print-active'));
-        document.getElementById(id).classList.add('print-active');
-        window.print();
-        document.getElementById(id).classList.remove('print-active');
-    }
 
     // --- SETTINGS ---
     function saveSheetUrl() { db.gsheetUrl = document.getElementById('gsheet-url').value.trim(); saveDB(); alert("URL सेव हो गया!"); }
@@ -841,14 +849,12 @@
     }
     function deleteProduct(i) { if (confirm("डिलीट करें?")) { db.products.splice(i, 1); saveDB(); } }
 
-    // --- MULTI-ITEM BILL & PAYMENT ---
+    // --- BILL & DISCOUNT TYPE ---
     function toggleBuyerFields() {
         const isShop = document.getElementById('sale-type').value === 'shopkeeper';
         document.getElementById('buyer-shop').style.display = isShop ? 'grid' : 'none';
         document.getElementById('buyer-cust').style.display = isShop ? 'none' : 'grid';
-        clearBuyerSelection();
-        refreshBuyerSelect();
-        recalculateBill(true);
+        clearBuyerSelection(); refreshBuyerSelect(); recalculateBill(true);
     }
     function addBillItemRow(defaultIdx = 0, defaultQty = 1) {
         const row = document.createElement('div');
@@ -863,8 +869,12 @@
         document.getElementById('bill-items-container').appendChild(row);
         recalculateBill(true);
     }
-    function handlePaymentModeChange() {
-        recalculateBill(true);
+    function getDiscountLabel(autoBulk, autoCash, appliedPct) {
+        if (autoBulk > 0 && autoCash > 0) return `पेटी + कैश डिस्काउंट (${appliedPct}%)`;
+        if (autoBulk > 0) return `पेटी डिस्काउंट (${appliedPct}%)`;
+        if (autoCash > 0) return `कैश डिस्काउंट (${appliedPct}%)`;
+        if (appliedPct > 0) return `मैनुअल डिस्काउंट (${appliedPct}%)`;
+        return "कोई डिस्काउंट नहीं";
     }
     function recalculateBill(syncFromMode) {
         const isShop = document.getElementById('sale-type').value === 'shopkeeper';
@@ -901,13 +911,14 @@
         if (syncFromMode) {
             if (payMode === 'cash') depInput.value = finalAmt;
             else if (payMode === 'pending') depInput.value = 0;
-            else if (payMode === 'half') depInput.value = Math.round(finalAmt / 2);
+            else if (payMode === 'deposit') depInput.value = Math.round(finalAmt / 2);
         }
         const deposited = Math.min(finalAmt, Math.max(0, Number(depInput.value) || 0));
         const balanceDue = finalAmt - deposited;
 
         document.getElementById('bill-total-qty').innerText = totalQty;
         document.getElementById('bill-subtotal').innerText = "₹" + subtotal;
+        document.getElementById('bill-disc-label').innerText = getDiscountLabel(autoBulk, autoCash, appliedPct);
         document.getElementById('bill-disc-amt').innerText = "₹" + discAmt;
         document.getElementById('bill-final-amt').innerText = "₹" + finalAmt;
         document.getElementById('sale-balance-due').value = balanceDue;
@@ -915,8 +926,7 @@
         const sm = db.salesmen.find(s => s.id === document.getElementById('sale-salesman').value);
         const rates = getEmployeeRates(sm);
         document.getElementById('bulk-status-note').innerText =
-            `पोजिशन: ${rates.role} (${isShop ? rates.shop : rates.cust}% कमीशन) | ` +
-            (balanceDue === 0 ? "स्टेटस: FULL PAID" : (deposited > 0 ? `स्टेटस: HALF (बकाया ₹${balanceDue})` : `स्टेटस: PENDING (बकाया ₹${balanceDue})`));
+            `पोजिशन: ${rates.role} (${isShop ? rates.shop : rates.cust}% कमीशन) | डिपॉजिट: ₹${deposited} | बकाया: ₹${balanceDue}`;
     }
 
     function addSale() {
@@ -940,141 +950,129 @@
             address: document.getElementById('cust-address').value.trim(),
             boughtFor: document.getElementById('cust-for').value.trim()
         };
+        if (!buyerInfo.name || !buyerInfo.mobile) return alert("नाम और मोबाइल नंबर भरें।");
 
-        if (!buyerInfo.name || !buyerInfo.mobile) return alert("कृपया नाम और मोबाइल नंबर अवश्य भरें।");
-
-        let items = [], subtotal = 0, qty = 0;
+        let items = [], subtotal = 0, qty = 0, bulkTriggered = false;
+        const sizeQtyMap = {};
         rows.forEach(r => {
             const prod = db.products[Number(r.querySelector('.item-prod').value)] || db.products[0];
             const q = Math.max(1, Number(r.querySelector('.item-qty').value) || 0);
             const unitPrice = isShop ? prod.wholesale : prod.mrp;
             items.push({ size: prod.size, qty: q, unitPrice, total: unitPrice * q });
             subtotal += unitPrice * q; qty += q;
+            const key = prod.size.toLowerCase().replace(/\s+/g, '');
+            sizeQtyMap[key] = (sizeQtyMap[key] || 0) + qty;
         });
-
+        if (isShop) {
+            Object.entries(db.caseThresholds || {}).forEach(([k, th]) => {
+                if ((sizeQtyMap[k.toLowerCase().replace(/\s+/g, '')] || 0) >= Number(th)) bulkTriggered = true;
+            });
+        }
+        const payMode = document.getElementById('sale-payment-mode').value;
+        const autoBulk = (isShop && bulkTriggered) ? (Number(db.bulkDiscPct) || 0) : 0;
+        const autoCash = (isShop && payMode === 'cash') ? (Number(db.cashDiscPct) || 0) : 0;
         const discountPct = Math.min(100, Math.max(0, Number(document.getElementById('manual-disc-pct').value) || 0));
-        const amount = subtotal - Math.round((subtotal * discountPct) / 100);
+        const discountAmt = Math.round((subtotal * discountPct) / 100);
+        const amount = subtotal - discountAmt;
         const deposited = Math.min(amount, Math.max(0, Number(document.getElementById('sale-deposit-amt').value) || 0));
         const balanceDue = amount - deposited;
-        const paymentStatus = balanceDue === 0 ? "full" : (deposited > 0 ? "half" : "pending");
+        const paymentStatus = balanceDue === 0 ? "full" : (deposited > 0 ? "deposit" : "pending");
+        const discountLabel = getDiscountLabel(autoBulk, autoCash, discountPct);
 
         const rates = getEmployeeRates(sm);
-        const commRate = isShop ? rates.shop : rates.cust;
-        const commission = Math.round((amount * commRate) / 100);
+        const commission = Math.round((amount * (isShop ? rates.shop : rates.cust)) / 100);
 
         const buyerKey = makeBuyerKey(type, buyerInfo.mobile, buyerInfo.name, buyerInfo.shopName);
         let buyerProfile = (db.buyers || []).find(b => b.key === buyerKey);
         if (!buyerProfile) {
-            buyerProfile = {
-                key: buyerKey, type,
-                name: buyerInfo.name, shopName: buyerInfo.shopName,
-                mobile: buyerInfo.mobile, address: buyerInfo.address, boughtFor: buyerInfo.boughtFor || "",
-                orderCount: 0, totalBill: 0, totalPaid: 0
-            };
+            buyerProfile = { key: buyerKey, type, name: buyerInfo.name, shopName: buyerInfo.shopName, mobile: buyerInfo.mobile, address: buyerInfo.address, orderCount: 0, totalBill: 0, totalPaid: 0 };
             db.buyers.push(buyerProfile);
-        } else {
-            buyerProfile.name = buyerInfo.name || buyerProfile.name;
-            buyerProfile.shopName = buyerInfo.shopName || buyerProfile.shopName;
-            buyerProfile.address = buyerInfo.address || buyerProfile.address;
-            if (buyerInfo.boughtFor) buyerProfile.boughtFor = buyerInfo.boughtFor;
         }
         buyerProfile.orderCount += 1;
         buyerProfile.totalBill += amount;
         buyerProfile.totalPaid += deposited;
 
-        const orderNo = buyerProfile.orderCount;
-        const record = {
+        db.sales.push({
             date: document.getElementById('sale-date').value,
-            smId, smName: sm.name, position: rates.role, commRate,
-            type, buyerKey, orderNo, paymentMode: paymentStatus,
-            items, qty, subtotal, discountPct, amount, deposited, balanceDue, commission, buyerInfo
-        };
-        db.sales.push(record);
+            smId, smName: sm.name, position: rates.role,
+            type, buyerKey, orderNo: buyerProfile.orderCount, paymentMode: paymentStatus,
+            items, qty, subtotal, discountPct, discountAmt, discountLabel, amount, deposited, balanceDue, commission, buyerInfo
+        });
         saveDB();
 
         if (db.gsheetUrl) {
-            fetch(db.gsheetUrl, {
-                method: 'POST', mode: 'no-cors',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ ...record, size: items.map(x => `${x.size}x${x.qty}`).join(', ') })
-            }).catch(e => console.log(e));
+            fetch(db.gsheetUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...db.sales[db.sales.length - 1] }) }).catch(() => {});
         }
-
         clearBuyerSelection();
         document.getElementById('sale-payment-mode').value = "pending";
         document.getElementById('bill-items-container').innerHTML = "";
         addBillItemRow(0, 1);
-        alert(`ऑर्डर #${orderNo} उसी हिस्ट्री में सेव हो गया!`);
+        alert(`ऑर्डर #${buyerProfile.orderCount} सेव हो गया!`);
     }
 
-    // --- ADMIN COLLECT PENDING PAYMENT ON BUYER LEDGER ---
     function collectBuyerDue(key) {
         const b = (db.buyers || []).find(x => x.key === key);
         if (!b) return;
         const due = Math.max(0, (b.totalBill || 0) - (b.totalPaid || 0));
         if (due <= 0) return alert("कोई बकाया नहीं है।");
-        const val = prompt(`${b.shopName !== '-' ? b.shopName : b.name} का बकाया ₹${due} है। कितनी राशि जमा हुई?`, due);
+        const val = prompt(`${b.shopName !== '-' ? b.shopName : b.name} का बकाया ₹${due} है। डिपॉजिट अमाउंट दर्ज करें:`, due);
         if (val === null) return;
         const payAmt = Number(val);
         if (!payAmt || payAmt <= 0 || payAmt > due) return alert("सही राशि दर्ज करें।");
         b.totalPaid = (b.totalPaid || 0) + payAmt;
         db.sales.push({
-            date: new Date().toISOString().split('T')[0],
-            smId: "ADMIN", smName: "Admin Settlement", position: "Settlement", commRate: 0,
-            type: b.type, buyerKey: b.key, orderNo: b.orderCount,
-            paymentMode: "settlement",
-            items: [{ size: "Payment Received", qty: 1, unitPrice: payAmt, total: payAmt }],
-            qty: 0, subtotal: 0, discountPct: 0, amount: 0, deposited: payAmt, balanceDue: 0, commission: 0,
+            date: new Date().toISOString().split('T')[0], smId: "ADMIN", smName: "Settlement", position: "Settlement",
+            type: b.type, buyerKey: b.key, orderNo: b.orderCount, paymentMode: "settlement",
+            items: [{ size: "डिपॉजिट भुगतान", qty: 1, unitPrice: payAmt, total: payAmt }],
+            qty: 0, subtotal: 0, discountPct: 0, discountAmt: 0, discountLabel: "-", amount: 0, deposited: payAmt, balanceDue: 0, commission: 0,
             buyerInfo: { name: b.name, shopName: b.shopName, mobile: b.mobile, address: b.address }
         });
         saveDB();
     }
 
-    // --- PRINT & SHARE BUYER HISTORY ---
     function openBuyerHistoryModal(key) {
         const b = (db.buyers || []).find(x => x.key === key);
         if (!b) return;
         const orders = db.sales.filter(s => s.buyerKey === key);
         const due = Math.max(0, (b.totalBill || 0) - (b.totalPaid || 0));
-        const statusLabel = due === 0 ? "FULL PAID" : ((b.totalPaid || 0) > 0 ? "HALF PAID" : "PENDING");
+        const statusLabel = due === 0 ? "FULL PAID" : ((b.totalPaid || 0) > 0 ? "DEPOSIT AMOUNT" : "PENDING");
+        const shopLabel = b.shopName && b.shopName !== "-" ? b.shopName : b.name;
 
         let rowsHtml = orders.map(o => {
             if (o.paymentMode === "settlement") {
-                return `<tr><td>${o.date}</td><td>SETTLEMENT</td><td>बकाया भुगतान जमा</td><td>₹0</td><td><strong>₹${o.deposited}</strong></td><td>-</td></tr>`;
+                return `<tr><td>${o.date}</td><td>SETTLEMENT</td><td>डिपॉजिट जमा</td><td>-</td><td>-</td><td>₹0</td><td><strong>₹${o.deposited}</strong></td><td>-</td></tr>`;
             }
             const itemsTxt = (o.items || []).map(i => `${i.size}×${i.qty}`).join(', ');
-            return `<tr><td>${o.date}</td><td>#${o.orderNo}</td><td>${itemsTxt}</td><td>₹${o.amount}</td><td>₹${o.deposited}</td><td>₹${o.balanceDue}</td></tr>`;
+            return `<tr>
+                <td>${o.date}</td><td>#${o.orderNo}</td><td>${itemsTxt}</td>
+                <td>₹${o.subtotal ?? o.amount}</td>
+                <td>${o.discountLabel || (o.discountPct ? o.discountPct + '%' : 'कोई नहीं')}<br><small>-₹${o.discountAmt || 0}</small></td>
+                <td><strong>₹${o.amount}</strong></td><td>₹${o.deposited}</td><td>₹${o.balanceDue}</td>
+            </tr>`;
         }).join('');
 
         document.getElementById('buyer-history-content').innerHTML = `
-            <p><strong>नाम:</strong> ${b.name} &nbsp;|&nbsp; <strong>दुकान:</strong> ${b.shopName || '-'} &nbsp;|&nbsp; <strong>मोबाइल:</strong> ${b.mobile}</p>
+            <p><strong>दुकान / नाम:</strong> ${shopLabel} (${b.name}) &nbsp;|&nbsp; <strong>मोबाइल:</strong> ${b.mobile}</p>
             <p><strong>पता:</strong> ${b.address || '-'}</p>
-            <p><strong>कुल ऑर्डर संख्या:</strong> ${b.orderCount} &nbsp;|&nbsp; <strong>कुल बिल:</strong> ₹${b.totalBill} &nbsp;|&nbsp; <strong>जमा:</strong> ₹${b.totalPaid} &nbsp;|&nbsp; <strong>बकाया:</strong> <strong style="color:#c62828;">₹${due}</strong> (${statusLabel})</p>
+            <p><strong>कुल ऑर्डर:</strong> ${b.orderCount} &nbsp;|&nbsp; <strong>नेट बिल:</strong> ₹${b.totalBill} &nbsp;|&nbsp; <strong>डिपॉजिट अमाउंट:</strong> ₹${b.totalPaid} &nbsp;|&nbsp; <strong>बकाया:</strong> <strong style="color:#c62828;">₹${due}</strong> (${statusLabel})</p>
             <table>
-                <thead><tr><th>तारीख</th><th>ऑर्डर #</th><th>विवरण</th><th>बिल ₹</th><th>जमा ₹</th><th>बकाया ₹</th></tr></thead>
+                <thead><tr><th>तारीख</th><th>ऑर्डर #</th><th>आइटम</th><th>सब-टोटल</th><th>डिस्काउंट</th><th>नेट बिल</th><th>डिपॉजिट</th><th>बकाया</th></tr></thead>
                 <tbody>${rowsHtml}</tbody>
             </table>
         `;
 
+        const safeShop = String(shopLabel).replace(/[^a-zA-Z0-9_-]+/g, '_');
+        activePdfFilename = `Tiwari_Herbals_${safeShop}_Order_Payment_History.pdf`;
         activeShareText =
-            `Tiwari & Son's Herbals — Statement\n` +
-            `Name: ${b.name} (${b.shopName || '-'})\n` +
-            `Mobile: ${b.mobile}\n` +
-            `Total Orders: ${b.orderCount}\n` +
-            `Total Bill: ₹${b.totalBill} | Paid: ₹${b.totalPaid} | Due: ₹${due} (${statusLabel})`;
+            `Tiwari & Son's Herbals — ग्राहक/दुकानदार ऑर्डर एवं पेमेंट हिस्ट्री PDF\n` +
+            `दुकान/नाम: ${shopLabel} (${b.name})\n` +
+            `मोबाइल: ${b.mobile}\n` +
+            `कुल ऑर्डर: ${b.orderCount} | नेट बिल: ₹${b.totalBill} | डिपॉजिट: ₹${b.totalPaid} | बकाया: ₹${due}`;
 
         document.getElementById('buyer-history-modal').style.display = 'block';
     }
 
-    function shareBuyerHistoryWhatsApp() {
-        window.open("https://wa.me/?text=" + encodeURIComponent(activeShareText), "_blank");
-    }
-    function copyBuyerHistoryText() {
-        navigator.clipboard?.writeText(activeShareText);
-        alert("स्टेटमेंट कॉपी हो गया!");
-    }
-
-    // --- SALESMAN REGISTRATION ---
+    // --- SALESMAN REGISTRATION & RENDER ---
     function syncPositionDefaults() {
         const role = document.getElementById('sm-position').value;
         const base = db.roleCommissions?.[role] || DEFAULT_ROLE_COMMISSIONS["Territory Sales Executive"];
@@ -1105,18 +1103,13 @@
         const finish = () => {
             db.salesmen.push(newSM);
             ['sm-name','sm-mobile','sm-address','sm-aadhaar','sm-pan','sm-bank','sm-acc','sm-ifsc','sm-salary','sm-custom-shop-comm','sm-custom-cust-comm','sm-photo'].forEach(i => { const el = document.getElementById(i); if (el) el.value = ""; });
-            saveDB();
-            openLetter(newSM);
+            saveDB(); openLetter(newSM);
         };
-        if (photoFile) compressImage(photoFile, 240, d => { newSM.photo = d; finish(); });
-        else finish();
+        if (photoFile) compressImage(photoFile, 240, d => { newSM.photo = d; finish(); }); else finish();
     }
     function openLetter(sm) {
         const rates = getEmployeeRates(sm);
-        document.getElementById('letter-content').innerHTML = `
-            <p><strong>दिनांक:</strong> ${sm.date} | <strong>आईडी:</strong> ${sm.id}</p>
-            <p>प्रिय <strong>${sm.name}</strong>, ${sm.mobile}, ${sm.address}</p>
-            <p><strong>Tiwari & Son's Herbals</strong> में <strong>${rates.role}</strong> पद पर नियुक्ति। कमीशन: दुकानदार ${rates.shop}% / कस्टमर ${rates.cust}%।</p>`;
+        document.getElementById('letter-content').innerHTML = `<p><strong>दिनांक:</strong> ${sm.date} | <strong>आईडी:</strong> ${sm.id}</p><p>प्रिय <strong>${sm.name}</strong>, ${sm.mobile}, ${sm.address}</p><p><strong>Tiwari & Son's Herbals</strong> में <strong>${rates.role}</strong> पद पर नियुक्ति। कमीशन: दुकानदार ${rates.shop}% / कस्टमर ${rates.cust}%।</p>`;
         document.getElementById('letter-modal').style.display = 'block';
     }
     function addPayoutEntry() {
@@ -1129,8 +1122,6 @@
         document.getElementById('pay-amount').value = ""; document.getElementById('pay-note').value = "";
         saveDB();
     }
-
-    // --- RENDER ---
     function renderSMDashboardStats() {
         const smId = document.getElementById('sm-dash-selector').value;
         const sm = db.salesmen.find(s => s.id === smId);
@@ -1149,38 +1140,30 @@
         document.getElementById('sm-stat-paid').innerText = "₹" + paidAmt;
         document.getElementById('sm-stat-due').innerText = "₹" + ((commAmt + bonusAmt) - paidAmt);
     }
-
     function renderBuyersLedger() {
         const q = (document.getElementById('buyer-search-input')?.value || "").trim().toLowerCase();
         const typeFilter = document.getElementById('buyer-type-filter')?.value || "ALL";
         const statusFilter = document.getElementById('buyer-status-filter')?.value || "ALL";
-
         const rows = (db.buyers || []).filter(b => {
             const due = Math.max(0, (b.totalBill || 0) - (b.totalPaid || 0));
-            const matchType = typeFilter === "ALL" || b.type === typeFilter;
-            const matchStatus = statusFilter === "ALL" || (statusFilter === "due" ? due > 0 : due === 0);
-            const matchQuery = !q || (b.name || "").toLowerCase().includes(q) || (b.shopName || "").toLowerCase().includes(q) || (b.mobile || "").toLowerCase().includes(q);
-            return matchType && matchStatus && matchQuery;
+            return (typeFilter === "ALL" || b.type === typeFilter) &&
+                (statusFilter === "ALL" || (statusFilter === "due" ? due > 0 : due === 0)) &&
+                (!q || (b.name || "").toLowerCase().includes(q) || (b.shopName || "").toLowerCase().includes(q) || (b.mobile || "").toLowerCase().includes(q));
         });
-
         document.querySelector('#buyers-ledger-table tbody').innerHTML = rows.map(b => {
             const due = Math.max(0, (b.totalBill || 0) - (b.totalPaid || 0));
-            const badge = due === 0 ? `<span class="badge-full">FULL</span>` : ((b.totalPaid || 0) > 0 ? `<span class="badge-half">HALF</span>` : `<span class="badge-due">PENDING</span>`);
+            const badge = due === 0 ? `<span class="badge-full">FULL</span>` : ((b.totalPaid || 0) > 0 ? `<span class="badge-dep">DEPOSIT</span>` : `<span class="badge-due">PENDING</span>`);
             return `<tr>
                 <td>${b.type === 'shopkeeper' ? 'दुकानदार' : 'कस्टमर'}</td>
                 <td>${b.type === 'shopkeeper' ? `<strong>${b.shopName || '-'}</strong><br><small>${b.name}</small>` : `<strong>${b.name}</strong>`}</td>
-                <td>${b.mobile || '-'}</td>
-                <td><strong>${b.orderCount}</strong></td>
-                <td>₹${b.totalBill || 0}</td>
-                <td>₹${b.totalPaid || 0}</td>
-                <td style="color:#c62828;font-weight:bold;">₹${due}</td>
-                <td>${badge}</td>
+                <td>${b.mobile || '-'}</td><td><strong>${b.orderCount}</strong></td>
+                <td>₹${b.totalBill || 0}</td><td>₹${b.totalPaid || 0}</td>
+                <td style="color:#c62828;font-weight:bold;">₹${due}</td><td>${badge}</td>
                 <td>${due > 0 ? `<button class="btn-sm" onclick="collectBuyerDue('${b.key}')">जमा करें</button>` : '-'}</td>
-                <td><button class="btn-blue btn-sm" onclick="openBuyerHistoryModal('${b.key}')">प्रिंट / शेयर</button></td>
+                <td><button class="btn-blue btn-sm" onclick="openBuyerHistoryModal('${b.key}')">PDF / शेयर</button></td>
             </tr>`;
         }).join('');
     }
-
     function refreshUI() {
         document.getElementById('header-logo').src = db.logo || DEFAULT_LOGO;
         document.getElementById('gsheet-url').value = db.gsheetUrl || "";
@@ -1189,30 +1172,24 @@
         document.getElementById('case-60').value = db.caseThresholds?.["60ml"] ?? 36;
         document.getElementById('case-100').value = db.caseThresholds?.["100ml"] ?? 20;
         document.getElementById('case-150').value = db.caseThresholds?.["150ml"] ?? 15;
-
         document.getElementById('role-comm-editor').innerHTML = Object.keys(DEFAULT_ROLE_COMMISSIONS).map(role => {
             const safe = role.replace(/\W+/g, '_');
             const c = db.roleCommissions?.[role] || DEFAULT_ROLE_COMMISSIONS[role];
             return `<div style="border:1px solid #e0e0e0;padding:10px;border-radius:8px;"><strong>${role}</strong><div class="grid-2"><div><small>दुकानदार %</small><input type="number" id="role_shop_${safe}" value="${c.shop}" step="0.5"></div><div><small>कस्टमर %</small><input type="number" id="role_cust_${safe}" value="${c.cust}" step="0.5"></div></div></div>`;
         }).join('');
-
         document.getElementById('product-list-body').innerHTML = db.products.map((p, i) => `<tr><td>${p.size}</td><td>₹${p.mrp}</td><td>₹${p.wholesale}</td><td><button class="btn-danger btn-sm" onclick="deleteProduct(${i})">डिलीट</button></td></tr>`).join('');
-
         const smOpts = db.salesmen.map(s => `<option value="${s.id}">${s.name} (${s.id}) — ${getEmployeeRates(s).role}</option>`).join('');
         const prevDash = document.getElementById('sm-dash-selector').value;
         document.getElementById('sm-dash-selector').innerHTML = smOpts || `<option value="">कोई एम्पलाई नहीं</option>`;
         if (prevDash && db.salesmen.some(s => s.id === prevDash)) document.getElementById('sm-dash-selector').value = prevDash;
-
         document.getElementById('sale-salesman').innerHTML = smOpts;
         document.getElementById('pay-salesman').innerHTML = smOpts;
         document.getElementById('tx-sm-filter').innerHTML = smOpts;
         document.getElementById('adm-sale-sm-filter').innerHTML = `<option value="ALL">सभी एम्पलाई</option>` + smOpts;
-
         document.querySelector('#salesmen-table tbody').innerHTML = db.salesmen.map((s, idx) => {
             const rates = getEmployeeRates(s);
             return `<tr><td>${s.id}</td><td>${s.name}</td><td><span class="role-pill">${rates.role}</span></td><td>${rates.shop}% / ${rates.cust}%</td><td>${s.mobile}</td><td>PAN: ${s.pan}<br>${s.bank} (${s.ifsc})</td><td><button class="btn-sm" onclick='openLetter(db.salesmen[${idx}])'>लेटर</button></td></tr>`;
         }).join('');
-
         let totalSalesAll = 0, totalPayoutAll = 0, totalDueAll = 0;
         const smStats = db.salesmen.map(s => {
             const rates = getEmployeeRates(s);
@@ -1226,29 +1203,17 @@
             totalSalesAll += salesAmt; totalPayoutAll += totalEarn; totalDueAll += due;
             return { ...s, role: rates.role, salesAmt, commAmt, bonusAmt, totalEarn, paidAmt, due };
         });
-
         document.getElementById('stat-total-sales').innerText = "₹" + totalSalesAll;
         document.getElementById('stat-total-payout').innerText = "₹" + totalPayoutAll;
         document.getElementById('stat-total-due').innerText = "₹" + totalDueAll;
-
         document.querySelector('#payout-table tbody').innerHTML = smStats.map(s => `<tr><td>${s.id}</td><td>${s.name}</td><td>${s.role}</td><td>₹${s.salesAmt}</td><td>₹${s.commAmt}</td><td>₹${s.bonusAmt}</td><td><strong>₹${s.totalEarn}</strong></td><td>₹${s.paidAmt}</td><td style="color:${s.due > 0 ? 'red' : 'green'};font-weight:bold;">₹${s.due}</td></tr>`).join('');
-
         const top3 = [...smStats].sort((a, b) => b.salesAmt - a.salesAmt).slice(0, 3);
         const badges = ["🥇 1st", "🥈 2nd", "🥉 3rd"];
         const winnersHTML = top3.length ? top3.map((w, i) => `<div class="winner-card"><span class="winner-badge">${badges[i]}</span><img src="${w.photo}" class="winner-img"><h4>${w.name}</h4><p>₹${w.salesAmt}</p></div>`).join('') : "<p>कोई डेटा नहीं</p>";
         document.getElementById('sm-top-winners').innerHTML = winnersHTML;
         document.getElementById('adm-top-winners').innerHTML = winnersHTML;
-
-        refreshBuyerSelect();
-        renderBuyersLedger();
-        renderBanners();
-        syncPositionDefaults();
-        renderSMDashboardStats();
-        renderAdminSales();
-        renderSMTransactions();
-        recalculateBill(false);
+        refreshBuyerSelect(); renderBuyersLedger(); renderBanners(); syncPositionDefaults(); renderSMDashboardStats(); renderAdminSales(); renderSMTransactions(); recalculateBill(false);
     }
-
     function renderAdminSales() {
         const smId = document.getElementById('adm-sale-sm-filter').value;
         const from = document.getElementById('adm-filter-from').value;
@@ -1257,13 +1222,12 @@
         document.querySelector('#adm-sales-table tbody').innerHTML = filtered.map(s => `
             <tr>
                 <td>${s.date}</td><td>${s.smName} (${s.smId})</td><td>${s.type === 'shopkeeper' ? 'दुकानदार' : 'कस्टमर'}</td>
-                <td>${s.buyerInfo?.name || '-'}</td><td>${s.buyerInfo?.shopName || '-'}</td><td>${s.buyerInfo?.mobile || '-'}</td>
-                <td>#${s.orderNo || 1}</td><td>${(s.items || []).map(x => `${x.size}×${x.qty}`).join(', ')}</td>
-                <td>₹${s.amount || 0}</td><td>₹${s.deposited || 0}</td><td>₹${s.balanceDue || 0}</td>
-                <td>${(s.paymentMode || '').toUpperCase()}</td><td>₹${s.commission || 0}</td>
+                <td>${s.buyerInfo?.shopName && s.buyerInfo.shopName !== '-' ? s.buyerInfo.shopName : s.buyerInfo?.name || '-'}</td>
+                <td>${s.buyerInfo?.mobile || '-'}</td><td>#${s.orderNo || 1}</td>
+                <td>₹${s.subtotal ?? s.amount ?? 0}</td><td>${s.discountLabel || '-'} (-₹${s.discountAmt || 0})</td>
+                <td>₹${s.amount || 0}</td><td>₹${s.deposited || 0}</td><td>₹${s.balanceDue || 0}</td><td>₹${s.commission || 0}</td>
             </tr>`).join('');
     }
-
     function renderSMTransactions() {
         const smId = document.getElementById('tx-sm-filter').value;
         const from = document.getElementById('tx-from').value;
@@ -1273,21 +1237,17 @@
         const mySales = db.sales.filter(s => s.smId === smId && (!from || s.date >= from) && (!to || s.date <= to));
         const myPayouts = db.payouts.filter(p => p.smId === smId && (!from || p.date >= from) && (!to || p.date <= to));
         let rows = [], totComm = 0, totBonus = 0, totPaid = 0;
-        mySales.forEach(s => { totComm += s.commission || 0; rows.push({ date: s.date, id: smId, type: "सेल कमीशन", note: `Order #${s.orderNo || 1} (${s.qty} बोतल)`, amount: s.commission || 0 }); });
+        mySales.forEach(s => { totComm += s.commission || 0; rows.push({ date: s.date, id: smId, type: "सेल कमीशन", note: `Order #${s.orderNo || 1}`, amount: s.commission || 0 }); });
         myPayouts.forEach(p => { if (p.type === 'paid') totPaid += p.amount; else totBonus += p.amount; rows.push({ date: p.date, id: smId, type: p.type, note: p.note || '-', amount: p.amount }); });
         rows.sort((a, b) => a.date.localeCompare(b.date));
         document.getElementById('tx-summary-header').innerText = `एम्पलाई: ${sm ? sm.name : ''} (${smId}) — ${getEmployeeRates(sm).role}`;
-        document.getElementById('tx-summary-cards').innerHTML = `
-            <div style="background:#e8f5e9;padding:10px;border-radius:6px;text-align:center;"><strong>कमीशन:</strong> ₹${totComm}</div>
-            <div style="background:#fff3e0;padding:10px;border-radius:6px;text-align:center;"><strong>बोनस/रिवार्ड:</strong> ₹${totBonus}</div>
-            <div style="background:#e3f2fd;padding:10px;border-radius:6px;text-align:center;"><strong>भुगतान / बकाया:</strong> ₹${totPaid} / ₹${(totComm + totBonus) - totPaid}</div>`;
+        document.getElementById('tx-summary-cards').innerHTML = `<div style="background:#e8f5e9;padding:10px;border-radius:6px;text-align:center;"><strong>कमीशन:</strong> ₹${totComm}</div><div style="background:#fff3e0;padding:10px;border-radius:6px;text-align:center;"><strong>बोनस/रिवार्ड:</strong> ₹${totBonus}</div><div style="background:#e3f2fd;padding:10px;border-radius:6px;text-align:center;"><strong>भुगतान / बकाया:</strong> ₹${totPaid} / ₹${(totComm + totBonus) - totPaid}</div>`;
         document.querySelector('#tx-table tbody').innerHTML = rows.map(r => `<tr><td>${r.date}</td><td>${r.id}</td><td>${r.type}</td><td>${r.note}</td><td>₹${r.amount}</td></tr>`).join('');
     }
-
     function exportSalesCSV() {
-        let csv = "तारीख,एम्पलाई,आईडी,प्रकार,ग्राहक,दुकान,मोबाइल,ऑर्डर #,आइटम्स,बिल ₹,जमा ₹,बकाया ₹,स्टेटस,कमीशन\n";
+        let csv = "तारीख,एम्पलाई,आईडी,प्रकार,दुकान/नाम,मोबाइल,ऑर्डर #,सब-टोटल,डिस्काउंट,नेट बिल,डिपॉजिट,बकाया,कमीशन\n";
         db.sales.forEach(s => {
-            csv += `${s.date},${s.smName},${s.smId},${s.type},${s.buyerInfo?.name || ''},${s.buyerInfo?.shopName || ''},${s.buyerInfo?.mobile || ''},${s.orderNo || 1},"${(s.items||[]).map(x=>`${x.size}x${x.qty}`).join('; ')}",${s.amount || 0},${s.deposited || 0},${s.balanceDue || 0},${s.paymentMode || ''},${s.commission || 0}\n`;
+            csv += `${s.date},${s.smName},${s.smId},${s.type},"${s.buyerInfo?.shopName || s.buyerInfo?.name || ''}",${s.buyerInfo?.mobile || ''},${s.orderNo || 1},${s.subtotal ?? s.amount ?? 0},"${s.discountLabel || ''} (-₹${s.discountAmt || 0})",${s.amount || 0},${s.deposited || 0},${s.balanceDue || 0},${s.commission || 0}\n`;
         });
         const a = document.createElement('a');
         a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
