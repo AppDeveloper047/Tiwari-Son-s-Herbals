@@ -390,11 +390,29 @@
             <div class="grid-3">
                 <div><label>तारीख फ़िल्टर (खाली = सभी):</label><input type="date" id="dep-date-filter" onchange="renderCompanyDeposits()"></div>
                 <div><label>एम्पलाई फ़िल्टर:</label><select id="dep-sm-filter" onchange="renderCompanyDeposits()"><option value="ALL">सभी एम्पलाई</option></select></div>
-                <div><label>स्टेटस:</label><select id="dep-status-filter" onchange="renderCompanyDeposits()"><option value="PENDING_DEPOSIT">सिर्फ कंपनी डिपॉजिट पेंडिंग</option><option value="DEPOSITED">कंपनी में जमा हो चुका</option><option value="ALL">सभी</option></select></div>
+                <div><label>स्टेटस:</label><select id="dep-status-filter" onchange="renderCompanyDeposits()"><option value="PENDING_DEPOSIT">सिर्फ कंपनी डिपॉजिट पेंडिंग</option><option value="ALL">सभी</option></select></div>
             </div>
             <div class="table-wrap">
                 <table id="company-deposits-table">
                     <thead><tr><th>तारीख</th><th>एम्पलाई (ID)</th><th>दुकान / ग्राहक</th><th>कलेक्ट / डिपॉजिट ₹</th><th>स्टेटस</th><th>एक्शन</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>✅ Deposited History (कंपनी में जमा हो चुका रिकॉर्ड)</h3>
+            <div class="table-wrap">
+                <table id="deposited-history-table">
+                    <thead>
+                        <tr>
+                            <th>Customer / Shop</th>
+                            <th>Sale Date</th>
+                            <th>Deposit Date</th>
+                            <th>Deposited By (Reference)</th>
+                            <th>Amount ₹</th>
+                        </tr>
+                    </thead>
                     <tbody></tbody>
                 </table>
             </div>
@@ -578,8 +596,9 @@
             { size: "100ml", mrp: 350, wholesale: 260 },
             { size: "150ml", mrp: 510, wholesale: 380 }
         ],
-        salesmen: [], buyers: [], sales: [], payouts: []
+        salesmen: [], buyers: [], sales: [], payouts: [], deposits: []
     };
+    db.deposits = db.deposits || [];
 
     let activeLookupBuyerKey = null, activeShareText = "", activePdfFilename = "Tiwari_Herbals_Statement.pdf", sheetSyncTimer = null;
 
@@ -604,6 +623,7 @@
             if (Array.isArray(data.sales)) db.sales = data.sales;
             if (Array.isArray(data.buyers)) db.buyers = data.buyers;
             if (Array.isArray(data.payouts)) db.payouts = data.payouts;
+            if (Array.isArray(data.deposits)) db.deposits = data.deposits;
             localStorage.setItem(CACHE_KEY, JSON.stringify(db));
             refreshUI(); setSyncStatus("Sheet Live ✓");
         } catch (e) {
@@ -611,7 +631,7 @@
             if (!silent) alert("शीट सिंक नहीं हो सका।");
         }
     }
-    async function pushToSheet(payload, delaySyncMs = 2000) {
+    async function pushToSheet(payload, delaySyncMs = 3500) {
         const url = (db.gsheetUrl || DEFAULT_GSHEET_URL || "").trim();
         if (!url) return;
         setSyncStatus("Saving...");
@@ -873,6 +893,7 @@
             type, buyerKey, orderNo: buyerProfile.orderCount,
             paymentMode: balanceDue === 0 ? "full" : (deposited > 0 ? "deposit" : "pending"),
             companyDepositStatus: deposited > 0 ? "PENDING_DEPOSIT" : "NONE",
+            depositedDate: "", depositedBy: "",
             items, qty, subtotal, discountPct, discountAmt, discountLabel, amount, deposited, balanceDue, commission, buyerInfo
         };
         db.sales.push(saleRecord); saveCache();
@@ -896,6 +917,8 @@
             smId: collectorSmId, smName: sm ? sm.name : "Admin Settlement", position: "Due Collection",
             type: b.type, buyerKey: b.key, orderNo: b.orderCount, paymentMode: "settlement",
             companyDepositStatus: collectorSmId === "ADMIN" ? "DEPOSITED" : "PENDING_DEPOSIT",
+            depositedDate: collectorSmId === "ADMIN" ? new Date().toISOString().split('T')[0] : "",
+            depositedBy: collectorSmId === "ADMIN" ? "Admin Settlement" : "",
             items: [{ size: "पुराना बकाया जमा", qty: 1, unitPrice: payAmt, total: payAmt }],
             qty: 0, subtotal: 0, discountPct: 0, discountAmt: 0, discountLabel: "-", amount: 0, deposited: payAmt, balanceDue: 0, commission: 0,
             buyerInfo: { name: b.name, shopName: b.shopName, mobile: b.mobile, address: b.address }
@@ -907,15 +930,54 @@
     function markSingleSaleDeposited(saleId) {
         const target = db.sales.find(s => String(s.saleId) === String(saleId));
         if (!target) return;
-        if (!confirm(`क्या ₹${target.deposited} (${target.smName} — ${target.date}) कंपनी में जमा हो गया है?`)) return;
+
+        const defaultRef = `${target.smName} (${target.smId})`;
+        const depositedBy = prompt(`₹${target.deposited} किसके रेफ़रेंस से जमा हुआ? (Deposited By)`, defaultRef);
+        if (depositedBy === null) return;
+
+        const depositDate = new Date().toISOString().split('T')[0];
+        const customerName = target.buyerInfo?.shopName && target.buyerInfo.shopName !== '-'
+            ? `${target.buyerInfo.shopName} (${target.buyerInfo?.name || ''})`
+            : (target.buyerInfo?.name || '-');
+
         target.companyDepositStatus = "DEPOSITED";
+        target.depositedDate = depositDate;
+        target.depositedBy = depositedBy.trim() || defaultRef;
+
+        const depRecord = {
+            saleId: target.saleId,
+            saleDate: target.date,
+            depositDate,
+            customerName,
+            mobile: target.buyerInfo?.mobile || '-',
+            depositedBy: target.depositedBy,
+            smId: target.smId,
+            amount: Number(target.deposited) || 0,
+            status: "DEPOSITED"
+        };
+
+        db.deposits = (db.deposits || []).filter(d => String(d.saleId) !== String(target.saleId));
+        db.deposits.unshift(depRecord);
+
         saveCache();
-        pushToSheet({ action: "markSaleDeposited", saleId: target.saleId, rowIndex: target.rowIndex || 0 }, 2200);
+        pushToSheet({
+            action: "markSaleDeposited",
+            saleId: target.saleId,
+            rowIndex: target.rowIndex || 0,
+            depositRecord: depRecord
+        }, 3500);
     }
 
     function getPendingDepositTotal(smId, dateFilter = "") {
+        const depositedSet = new Set((db.deposits || []).map(d => String(d.saleId)));
         return db.sales
-            .filter(s => s.smId === smId && (!dateFilter || s.date === dateFilter) && (Number(s.deposited) || 0) > 0 && String(s.companyDepositStatus || "PENDING_DEPOSIT").toUpperCase() !== "DEPOSITED")
+            .filter(s =>
+                s.smId === smId &&
+                (!dateFilter || s.date === dateFilter) &&
+                (Number(s.deposited) || 0) > 0 &&
+                !depositedSet.has(String(s.saleId)) &&
+                String(s.companyDepositStatus || "PENDING_DEPOSIT").toUpperCase() !== "DEPOSITED"
+            )
             .reduce((sum, s) => sum + (Number(s.deposited) || 0), 0);
     }
 
@@ -1026,18 +1088,51 @@
         const dFilter = document.getElementById('dep-date-filter')?.value || "";
         const smFilter = document.getElementById('dep-sm-filter')?.value || "ALL";
         const stFilter = document.getElementById('dep-status-filter')?.value || "PENDING_DEPOSIT";
-        const rows = db.sales.filter(s => {
+        const depositedSet = new Set((db.deposits || []).map(d => String(d.saleId)));
+
+        const pendingRows = db.sales.filter(s => {
             const dep = Number(s.deposited) || 0;
-            const st = String(s.companyDepositStatus || (dep > 0 ? "PENDING_DEPOSIT" : "NONE")).toUpperCase();
+            const isDeposited = depositedSet.has(String(s.saleId)) || String(s.companyDepositStatus || "").toUpperCase() === "DEPOSITED";
+            const st = isDeposited ? "DEPOSITED" : (dep > 0 ? "PENDING_DEPOSIT" : "NONE");
             if (dep <= 0 || s.smId === "ADMIN") return false;
-            return (!dFilter || s.date === dFilter) && (smFilter === "ALL" || s.smId === smFilter) && (stFilter === "ALL" || st === stFilter);
+            if (stFilter === "PENDING_DEPOSIT" && st === "DEPOSITED") return false;
+            return (!dFilter || s.date === dFilter) && (smFilter === "ALL" || s.smId === smFilter);
         });
-        document.querySelector('#company-deposits-table tbody').innerHTML = rows.map(s => {
-            const st = String(s.companyDepositStatus || "PENDING_DEPOSIT").toUpperCase();
-            const badge = st === "DEPOSITED" ? `<span class="badge-full">DEPOSITED</span>` : `<span class="badge-pend">COMPANY DEPOSIT PENDING</span>`;
+
+        document.querySelector('#company-deposits-table tbody').innerHTML = pendingRows.map(s => {
             const buyerName = s.buyerInfo?.shopName && s.buyerInfo.shopName !== '-' ? s.buyerInfo.shopName : (s.buyerInfo?.name || '-');
-            return `<tr><td>${s.date}</td><td>${s.smName} (${s.smId})</td><td>${buyerName}</td><td><strong>₹${s.deposited}</strong></td><td>${badge}</td><td>${st !== "DEPOSITED" ? `<button class="btn-sm" onclick="markSingleSaleDeposited('${s.saleId}')">जमा हुआ</button>` : '-'}</td></tr>`;
+            return `<tr>
+                <td>${s.date}</td>
+                <td>${s.smName} (${s.smId})</td>
+                <td>${buyerName}</td>
+                <td><strong>₹${s.deposited}</strong></td>
+                <td><span class="badge-pend">COMPANY DEPOSIT PENDING</span></td>
+                <td><button class="btn-sm" onclick="markSingleSaleDeposited('${s.saleId}')">जमा हुआ</button></td>
+            </tr>`;
         }).join('');
+
+        const histRows = (db.deposits || []).length
+            ? db.deposits
+            : db.sales
+                .filter(s => String(s.companyDepositStatus || "").toUpperCase() === "DEPOSITED" && (Number(s.deposited) || 0) > 0)
+                .map(s => ({
+                    saleId: s.saleId,
+                    saleDate: s.date,
+                    depositDate: s.depositedDate || s.date,
+                    customerName: s.buyerInfo?.shopName && s.buyerInfo.shopName !== '-' ? `${s.buyerInfo.shopName} (${s.buyerInfo?.name || ''})` : (s.buyerInfo?.name || '-'),
+                    depositedBy: s.depositedBy || `${s.smName} (${s.smId})`,
+                    amount: Number(s.deposited) || 0
+                }));
+
+        document.querySelector('#deposited-history-table tbody').innerHTML = histRows.map(d => `
+            <tr>
+                <td>${d.customerName}</td>
+                <td>${d.saleDate}</td>
+                <td>${d.depositDate}</td>
+                <td>${d.depositedBy}</td>
+                <td><strong>₹${d.amount}</strong></td>
+            </tr>
+        `).join('');
     }
 
     function renderBuyersLedger() {
@@ -1085,7 +1180,8 @@
             totalSalesAll += salesAmt; totalDueAll += due;
             return { ...s, role: r.role, salesAmt, commAmt, bonusAmt, totalEarn, paidAmt, due };
         });
-        const compPendingAll = db.sales.filter(s => (Number(s.deposited) || 0) > 0 && String(s.companyDepositStatus || "PENDING_DEPOSIT").toUpperCase() !== "DEPOSITED" && s.smId !== "ADMIN").reduce((a, b) => a + (Number(b.deposited) || 0), 0);
+        const depositedSet = new Set((db.deposits || []).map(d => String(d.saleId)));
+        const compPendingAll = db.sales.filter(s => (Number(s.deposited) || 0) > 0 && !depositedSet.has(String(s.saleId)) && String(s.companyDepositStatus || "PENDING_DEPOSIT").toUpperCase() !== "DEPOSITED" && s.smId !== "ADMIN").reduce((a, b) => a + (Number(b.deposited) || 0), 0);
         const buyerDueAll = (db.buyers || []).reduce((a, b) => a + Math.max(0, (b.totalBill || 0) - (b.totalPaid || 0)), 0);
         document.getElementById('stat-total-sales').innerText = "₹" + totalSalesAll;
         document.getElementById('stat-comp-pending').innerText = "₹" + compPendingAll;
