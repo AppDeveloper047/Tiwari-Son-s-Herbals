@@ -109,7 +109,6 @@
         .modal-box { background: white; max-width: 380px; margin: 80px auto; padding: 25px; border-radius: 10px; text-align: center; }
         .letter-paper { background: white; max-width: 820px; margin: auto; padding: 24px; border: 2px solid var(--primary); line-height: 1.55; border-radius: 8px; }
 
-        /* Clean PDF Document Styling */
         .pdf-doc { background: #ffffff; color: #111; padding: 14px 16px; font-size: 12px; line-height: 1.45; }
         .pdf-header { text-align: center; border-bottom: 2px solid #1b5e20; padding-bottom: 8px; margin-bottom: 12px; }
         .pdf-company { margin: 0; font-size: 20px; color: #1b5e20; font-weight: 800; }
@@ -285,7 +284,6 @@
         </div>
     </div>
 
-    <!-- Salesman Customer Dues & Deposit Collection -->
     <div id="sm-dues" class="tab">
         <div class="card">
             <h3>💳 ग्राहक / दुकानदार बकाया पेमेंट जमा करें</h3>
@@ -386,10 +384,9 @@
         </div>
     </div>
 
-    <!-- Admin Company Deposit Pending Tracker -->
     <div id="adm-deposits" class="tab">
         <div class="card">
-            <h3>🏦 कंपनी डिपॉजिट पेंडिंग (किस एम्पलाई ने कितना कलेक्ट किया और कंपनी में जमा नहीं किया)</h3>
+            <h3>🏦 कंपनी डिपॉजिट पेंडिंग (हर ट्रांजेक्शन अलग से जमा करें)</h3>
             <div class="grid-3">
                 <div><label>तारीख फ़िल्टर (खाली = सभी):</label><input type="date" id="dep-date-filter" onchange="renderCompanyDeposits()"></div>
                 <div><label>एम्पलाई फ़िल्टर:</label><select id="dep-sm-filter" onchange="renderCompanyDeposits()"><option value="ALL">सभी एम्पलाई</option></select></div>
@@ -614,7 +611,7 @@
             if (!silent) alert("शीट सिंक नहीं हो सका।");
         }
     }
-    async function pushToSheet(payload, delaySyncMs = 1600) {
+    async function pushToSheet(payload, delaySyncMs = 2000) {
         const url = (db.gsheetUrl || DEFAULT_GSHEET_URL || "").trim();
         if (!url) return;
         setSyncStatus("Saving...");
@@ -649,7 +646,6 @@
         };
     }
 
-    // --- CLEAN PRINT & PDF ---
     function printElementById(elementId, filename = "Statement") {
         const src = document.getElementById(elementId);
         if (!src) return;
@@ -660,13 +656,7 @@
     }
     async function buildBuyerPdfBlob() {
         const el = document.querySelector('#buyer-history-print .pdf-doc');
-        const opt = {
-            margin: [8, 8, 8, 8],
-            filename: activePdfFilename,
-            image: { type: 'jpeg', quality: 0.96 },
-            html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
-            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-        };
+        const opt = { margin: [8, 8, 8, 8], filename: activePdfFilename, image: { type: 'jpeg', quality: 0.96 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } };
         return await html2pdf().set(opt).from(el).outputPdf('blob');
     }
     async function downloadBuyerPDF() {
@@ -688,7 +678,6 @@
         window.open("https://wa.me/?text=" + encodeURIComponent(activeShareText + "\n(PDF डाउनलोड हो गई है, कृपया WhatsApp में अटैच करें।)"), "_blank");
     }
 
-    // --- BUYER AUTO-LOOKUP ---
     function refreshBuyerSelect() {
         const type = document.getElementById('sale-type').value;
         const sel = document.getElementById('buyer-existing-select');
@@ -699,17 +688,13 @@
     }
     function selectExistingBuyer(key) {
         if (!key) { clearBuyerSelection(); return; }
-        const b = (db.buyers || []).find(x => x.key === key);
-        if (!b) return;
+        const b = (db.buyers || []).find(x => x.key === key); if (!b) return;
         activeLookupBuyerKey = b.key;
         if (b.type === 'shopkeeper') {
-            document.getElementById('shop-name').value = b.shopName || "";
-            document.getElementById('shop-owner').value = b.name || "";
-            document.getElementById('shop-mobile').value = b.mobile || "";
-            document.getElementById('shop-address').value = b.address || "";
+            document.getElementById('shop-name').value = b.shopName || ""; document.getElementById('shop-owner').value = b.name || "";
+            document.getElementById('shop-mobile').value = b.mobile || ""; document.getElementById('shop-address').value = b.address || "";
         } else {
-            document.getElementById('cust-name').value = b.name || "";
-            document.getElementById('cust-mobile').value = b.mobile || "";
+            document.getElementById('cust-name').value = b.name || ""; document.getElementById('cust-mobile').value = b.mobile || "";
             document.getElementById('cust-address').value = b.address || "";
         }
         renderLookupBar(b);
@@ -731,8 +716,7 @@
     function renderLookupBar(b) {
         const due = Math.max(0, (b.totalBill || 0) - (b.totalPaid || 0));
         document.getElementById('lookup-status-bar').style.display = 'flex';
-        document.getElementById('lookup-status-text').innerHTML =
-            `✅ पुराना रिकॉर्ड: <strong>${b.type === 'shopkeeper' ? `${b.shopName} (${b.name})` : b.name}</strong> | ऑर्डर: <strong>${b.orderCount}</strong> | बकाया: <strong style="color:#c62828;">₹${due}</strong>`;
+        document.getElementById('lookup-status-text').innerHTML = `✅ पुराना रिकॉर्ड: <strong>${b.type === 'shopkeeper' ? `${b.shopName} (${b.name})` : b.name}</strong> | ऑर्डर: <strong>${b.orderCount}</strong> | बकाया: <strong style="color:#c62828;">₹${due}</strong>`;
     }
     function clearBuyerSelection() {
         activeLookupBuyerKey = null; document.getElementById('buyer-existing-select').value = "";
@@ -741,7 +725,6 @@
     }
     function openBuyerLedgerBySelected() { if (activeLookupBuyerKey) openBuyerHistoryModal(activeLookupBuyerKey); }
 
-    // --- AUTH, TABS, SETTINGS ---
     function openAdminLogin() { document.getElementById('login-err').innerText = ""; document.getElementById('login-modal').style.display = 'block'; }
     function loginAdmin() {
         if (document.getElementById('login-id').value.trim() === "Bhandar47" && document.getElementById('login-pass').value.trim() === "047Bhandar") {
@@ -799,7 +782,6 @@
     }
     function deleteProduct(i) { db.products.splice(i, 1); saveCache(); }
 
-    // --- BILL & SALES ---
     function toggleBuyerFields() {
         const isShop = document.getElementById('sale-type').value === 'shopkeeper';
         document.getElementById('buyer-shop').style.display = isShop ? 'grid' : 'none'; document.getElementById('buyer-cust').style.display = isShop ? 'none' : 'grid';
@@ -832,8 +814,7 @@
             const key = prod.size.toLowerCase().replace(/\s+/g, ''); sizeQtyMap[key] = (sizeQtyMap[key] || 0) + qty;
         });
         if (isShop) Object.entries(db.caseThresholds || {}).forEach(([k, th]) => { if ((sizeQtyMap[k.toLowerCase().replace(/\s+/g, '')] || 0) >= Number(th)) bulkTriggered = true; });
-        const autoBulk = (isShop && bulkTriggered) ? (Number(db.bulkDiscPct) || 0) : 0;
-        const autoCash = (isShop && payMode === 'cash') ? (Number(db.cashDiscPct) || 0) : 0;
+        const autoBulk = (isShop && bulkTriggered) ? (Number(db.bulkDiscPct) || 0) : 0, autoCash = (isShop && payMode === 'cash') ? (Number(db.cashDiscPct) || 0) : 0;
         document.getElementById('auto-bulk-disc').value = autoBulk; document.getElementById('auto-cash-disc').value = autoCash;
         const manualInput = document.getElementById('manual-disc-pct');
         if (syncFromMode) manualInput.value = autoBulk + autoCash;
@@ -901,7 +882,6 @@
         alert(`ऑर्डर #${buyerProfile.orderCount} सेव हो गया!`);
     }
 
-    // Collect old buyer due (works from BOTH Salesman & Admin portal)
     function collectBuyerDue(key, collectorSmId = "ADMIN") {
         const b = (db.buyers || []).find(x => x.key === key); if (!b) return;
         const due = Math.max(0, (b.totalBill || 0) - (b.totalPaid || 0)); if (due <= 0) return alert("कोई बकाया नहीं है।");
@@ -924,13 +904,19 @@
         pushToSheet({ action: "addSale", sale: settleRecord, buyer: b });
     }
 
-    function markSalesmanDeposited(smId) {
-        const pendingIds = db.sales.filter(s => s.smId === smId && (Number(s.deposited) || 0) > 0 && s.companyDepositStatus !== "DEPOSITED").map(s => s.saleId);
-        if (!pendingIds.length) return alert("कोई पेंडिंग कंपनी डिपॉजिट नहीं है।");
-        if (!confirm(`${smId} का कंपनी डिपॉजिट जमा हुआ मार्क करें?`)) return;
-        db.sales.forEach(s => { if (pendingIds.includes(s.saleId)) s.companyDepositStatus = "DEPOSITED"; });
+    function markSingleSaleDeposited(saleId) {
+        const target = db.sales.find(s => String(s.saleId) === String(saleId));
+        if (!target) return;
+        if (!confirm(`क्या ₹${target.deposited} (${target.smName} — ${target.date}) कंपनी में जमा हो गया है?`)) return;
+        target.companyDepositStatus = "DEPOSITED";
         saveCache();
-        pushToSheet({ action: "markCompanyDeposited", smId, saleIds: pendingIds });
+        pushToSheet({ action: "markSaleDeposited", saleId: target.saleId, rowIndex: target.rowIndex || 0 }, 2200);
+    }
+
+    function getPendingDepositTotal(smId, dateFilter = "") {
+        return db.sales
+            .filter(s => s.smId === smId && (!dateFilter || s.date === dateFilter) && (Number(s.deposited) || 0) > 0 && String(s.companyDepositStatus || "PENDING_DEPOSIT").toUpperCase() !== "DEPOSITED")
+            .reduce((sum, s) => sum + (Number(s.deposited) || 0), 0);
     }
 
     function openBuyerHistoryModal(key) {
@@ -944,17 +930,8 @@
             return `<tr><td>${o.date}</td><td>#${o.orderNo}</td><td>${itemsTxt}</td><td>₹${o.subtotal ?? o.amount}</td><td>${o.discountLabel || '-'}<br><small>-₹${o.discountAmt || 0}</small></td><td><strong>₹${o.amount}</strong></td><td>₹${o.deposited}</td><td>₹${o.balanceDue}</td></tr>`;
         }).join('');
         document.getElementById('buyer-history-content').innerHTML = `
-            <div class="pdf-meta">
-                <span><strong>दुकान / नाम:</strong> ${shopLabel} (${b.name})</span>
-                <span><strong>मोबाइल:</strong> ${b.mobile}</span>
-                <span><strong>पता:</strong> ${b.address || '-'}</span>
-            </div>
-            <div class="pdf-meta">
-                <span><strong>कुल ऑर्डर:</strong> ${b.orderCount}</span>
-                <span><strong>नेट बिल:</strong> ₹${b.totalBill}</span>
-                <span><strong>डिपॉजिट:</strong> ₹${b.totalPaid}</span>
-                <span><strong>बकाया:</strong> <strong style="color:#c62828;">₹${due}</strong></span>
-            </div>
+            <div class="pdf-meta"><span><strong>दुकान / नाम:</strong> ${shopLabel} (${b.name})</span><span><strong>मोबाइल:</strong> ${b.mobile}</span><span><strong>पता:</strong> ${b.address || '-'}</span></div>
+            <div class="pdf-meta"><span><strong>कुल ऑर्डर:</strong> ${b.orderCount}</span><span><strong>नेट बिल:</strong> ₹${b.totalBill}</span><span><strong>डिपॉजिट:</strong> ₹${b.totalPaid}</span><span><strong>बकाया:</strong> <strong style="color:#c62828;">₹${due}</strong></span></div>
             <table><thead><tr><th>तारीख</th><th>ऑर्डर #</th><th>आइटम</th><th>सब-टोटल</th><th>डिस्काउंट</th><th>नेट बिल</th><th>डिपॉजिट</th><th>बकाया</th></tr></thead><tbody>${rowsHtml}</tbody></table>
         `;
         const safeShop = String(shopLabel).replace(/[^a-zA-Z0-9_-]+/g, '_');
@@ -963,7 +940,6 @@
         document.getElementById('buyer-history-modal').style.display = 'block';
     }
 
-    // --- SALESMAN CRUD & RENDER ---
     function syncPositionDefaults() {
         const role = document.getElementById('sm-position').value, base = db.roleCommissions?.[role] || DEFAULT_ROLE_COMMISSIONS["Territory Sales Executive"];
         document.getElementById('sm-custom-shop-comm').placeholder = `Auto (${base.shop}%)`; document.getElementById('sm-custom-cust-comm').placeholder = `Auto (${base.cust}%)`;
@@ -1020,7 +996,7 @@
         document.getElementById('sm-role-badge').innerText = sm ? `${rates.role} (D: ${rates.shop}% | C: ${rates.cust}%)` : "Territory Sales Executive";
         const mySales = db.sales.filter(x => x.smId === smId);
         const salesAmt = mySales.reduce((a, b) => a + (b.amount || 0), 0), totalQty = mySales.reduce((a, b) => a + (Number(b.qty) || 0), 0);
-        const compPending = mySales.filter(x => (Number(x.deposited) || 0) > 0 && x.companyDepositStatus !== "DEPOSITED").reduce((a, b) => a + (Number(b.deposited) || 0), 0);
+        const compPending = getPendingDepositTotal(smId);
         const myBuyerKeys = new Set(mySales.map(s => s.buyerKey));
         const buyerDue = (db.buyers || []).filter(b => myBuyerKeys.has(b.key)).reduce((a, b) => a + Math.max(0, (b.totalBill || 0) - (b.totalPaid || 0)), 0);
         const commAmt = mySales.reduce((a, b) => a + (b.commission || 0), 0);
@@ -1035,7 +1011,7 @@
         const smId = document.getElementById('due-sm-select').value;
         const q = (document.getElementById('due-search-input')?.value || "").trim().toLowerCase();
         const today = new Date().toISOString().split('T')[0];
-        const todayPending = db.sales.filter(s => s.smId === smId && s.date === today && (Number(s.deposited) || 0) > 0 && s.companyDepositStatus !== "DEPOSITED").reduce((a, b) => a + (Number(b.deposited) || 0), 0);
+        const todayPending = getPendingDepositTotal(smId, today);
         document.getElementById('due-today-pending').value = `₹${todayPending} (Company Deposit Pending)`;
 
         const myBuyerKeys = new Set(db.sales.filter(s => s.smId === smId).map(s => s.buyerKey));
@@ -1052,14 +1028,15 @@
         const stFilter = document.getElementById('dep-status-filter')?.value || "PENDING_DEPOSIT";
         const rows = db.sales.filter(s => {
             const dep = Number(s.deposited) || 0;
-            const st = s.companyDepositStatus || (dep > 0 ? "PENDING_DEPOSIT" : "NONE");
+            const st = String(s.companyDepositStatus || (dep > 0 ? "PENDING_DEPOSIT" : "NONE")).toUpperCase();
             if (dep <= 0 || s.smId === "ADMIN") return false;
             return (!dFilter || s.date === dFilter) && (smFilter === "ALL" || s.smId === smFilter) && (stFilter === "ALL" || st === stFilter);
         });
         document.querySelector('#company-deposits-table tbody').innerHTML = rows.map(s => {
-            const st = s.companyDepositStatus || "PENDING_DEPOSIT";
+            const st = String(s.companyDepositStatus || "PENDING_DEPOSIT").toUpperCase();
             const badge = st === "DEPOSITED" ? `<span class="badge-full">DEPOSITED</span>` : `<span class="badge-pend">COMPANY DEPOSIT PENDING</span>`;
-            return `<tr><td>${s.date}</td><td>${s.smName} (${s.smId})</td><td>${s.buyerInfo?.shopName && s.buyerInfo.shopName !== '-' ? s.buyerInfo.shopName : s.buyerInfo?.name || '-'}</td><td><strong>₹${s.deposited}</strong></td><td>${badge}</td><td>${st !== "DEPOSITED" ? `<button class="btn-sm" onclick="markSalesmanDeposited('${s.smId}')">कंपनी में जमा हुआ</button>` : '-'}</td></tr>`;
+            const buyerName = s.buyerInfo?.shopName && s.buyerInfo.shopName !== '-' ? s.buyerInfo.shopName : (s.buyerInfo?.name || '-');
+            return `<tr><td>${s.date}</td><td>${s.smName} (${s.smId})</td><td>${buyerName}</td><td><strong>₹${s.deposited}</strong></td><td>${badge}</td><td>${st !== "DEPOSITED" ? `<button class="btn-sm" onclick="markSingleSaleDeposited('${s.saleId}')">जमा हुआ</button>` : '-'}</td></tr>`;
         }).join('');
     }
 
@@ -1108,7 +1085,7 @@
             totalSalesAll += salesAmt; totalDueAll += due;
             return { ...s, role: r.role, salesAmt, commAmt, bonusAmt, totalEarn, paidAmt, due };
         });
-        const compPendingAll = db.sales.filter(s => (Number(s.deposited) || 0) > 0 && s.companyDepositStatus !== "DEPOSITED" && s.smId !== "ADMIN").reduce((a, b) => a + (Number(b.deposited) || 0), 0);
+        const compPendingAll = db.sales.filter(s => (Number(s.deposited) || 0) > 0 && String(s.companyDepositStatus || "PENDING_DEPOSIT").toUpperCase() !== "DEPOSITED" && s.smId !== "ADMIN").reduce((a, b) => a + (Number(b.deposited) || 0), 0);
         const buyerDueAll = (db.buyers || []).reduce((a, b) => a + Math.max(0, (b.totalBill || 0) - (b.totalPaid || 0)), 0);
         document.getElementById('stat-total-sales').innerText = "₹" + totalSalesAll;
         document.getElementById('stat-comp-pending').innerText = "₹" + compPendingAll;
