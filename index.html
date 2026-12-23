@@ -26,7 +26,7 @@
             width: 40px; height: 40px; border-radius: 8px; object-fit: cover;
             background: #ffffff; padding: 2px; border: 2px solid rgba(255,255,255,0.85);
         }
-        .header-right { display: flex; align-items: center; gap: 15px; }
+        .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
         #admin-dot {
             width: 12px; height: 12px; background: #ff1744; border-radius: 50%;
@@ -161,9 +161,11 @@
         <div>
             <h3 style="margin:0;">Tiwari & Son's Herbals</h3>
             <small id="portal-mode-label">सेल्समैन पोर्टल</small>
+            <small id="sheet-sync-badge" style="margin-left:8px;padding:2px 8px;border-radius:10px;background:rgba(255,255,255,0.18);font-size:11px;">Sheet Cache</small>
         </div>
     </div>
     <div class="header-right">
+        <button class="btn-sm" style="background:rgba(255,255,255,0.2);" onclick="syncFromSheet(false)">🔄 Sync</button>
         <button id="admin-logout-btn" class="btn-danger btn-sm" style="display:none;" onclick="logoutAdmin()">एडमिन लॉगआउट</button>
         <span id="admin-dot" title="एडमिन लॉगिन" onclick="openAdminLogin()"></span>
     </div>
@@ -307,7 +309,7 @@
                 <small id="bulk-status-note" style="color:#1b5e20; display:block; margin-top:4px;"></small>
             </div>
 
-            <button style="margin-top:15px;" onclick="addSale()">सेल सेव करें & उसी हिस्ट्री में जोड़ें</button>
+            <button style="margin-top:15px;" onclick="addSale()">सेल सेव करें & शीट में भेजें</button>
         </div>
     </div>
 
@@ -407,7 +409,7 @@
 
     <div id="adm-salesmen" class="tab">
         <div class="card">
-            <h3>नया एम्पलाई रजिस्ट्रेशन</h3>
+            <h3>नया एम्पलाई रजिस्ट्रेशन (Sheet Synced)</h3>
             <div class="grid-2">
                 <input type="text" id="sm-name" placeholder="पूरा नाम *">
                 <input type="text" id="sm-mobile" placeholder="मोबाइल नंबर *">
@@ -435,10 +437,10 @@
             <button style="margin-top:15px;" onclick="registerSalesman()">रजिस्टर करें & ज्वाइनिंग लेटर बनाएं</button>
         </div>
         <div class="card">
-            <h3>पंजीकृत एम्पलाई सूची</h3>
+            <h3>पंजीकृत एम्पलाई सूची (Edit / Delete Sheet में भी अपडेट होगा)</h3>
             <div class="table-wrap">
                 <table id="salesmen-table">
-                    <thead><tr><th>ID</th><th>नाम</th><th>पोजिशन</th><th>कमीशन % (D/C)</th><th>मोबाइल</th><th>पैन / बैंक</th><th>लेटर</th></tr></thead>
+                    <thead><tr><th>ID</th><th>नाम</th><th>पोजिशन</th><th>कमीशन % (D/C)</th><th>मोबाइल</th><th>पैन / बैंक</th><th>एक्शन</th></tr></thead>
                     <tbody></tbody>
                 </table>
             </div>
@@ -482,9 +484,12 @@
                 </div>
             </div>
             <div class="card">
-                <h3>Google Sheet URL</h3>
+                <h3>Google Sheet URL & Live Sync</h3>
                 <input type="text" id="gsheet-url" placeholder="https://script.google.com/macros/s/..../exec">
-                <button onclick="saveSheetUrl()">URL अपडेट करें</button>
+                <div style="display:flex; gap:10px; margin-top:8px; flex-wrap:wrap;">
+                    <button onclick="saveSheetUrl()">URL अपडेट करें</button>
+                    <button class="btn-blue" onclick="syncFromSheet(false)">🔄 अभी शीट सिंक करें</button>
+                </div>
             </div>
         </div>
         <div class="card">
@@ -572,6 +577,7 @@
 </div>
 
 <script>
+    const CACHE_KEY = 'tiwari_herbals_cache_v1';
     const DEFAULT_GSHEET_URL = "https://script.google.com/macros/s/AKfycbwDsnFaZFoepo2QBvXfDtU_uNx7LuJy1JjTKb5Yxhch9SpyBP0CPDzodSPks4kHZB5r/exec";
     const DEFAULT_LOGO = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#e8f5e9"/><path d="M32 52 C32 34, 48 26, 50 14 C36 16, 28 26, 32 52 Z" fill="#2e7d32"/><path d="M32 48 C32 34, 18 28, 14 18 C26 18, 34 28, 32 48 Z" fill="#66bb6a"/></svg>');
     const DEFAULT_BANNERS = [
@@ -587,7 +593,7 @@
         "Salaried Sales Executive": { shop: 8, cust: 12 }
     };
 
-    let db = JSON.parse(localStorage.getItem('tiwari_herbals_db_v5')) || {
+    let db = JSON.parse(localStorage.getItem(CACHE_KEY)) || {
         logo: DEFAULT_LOGO,
         roleCommissions: JSON.parse(JSON.stringify(DEFAULT_ROLE_COMMISSIONS)),
         bulkDiscPct: 2,
@@ -609,11 +615,57 @@
     let activeLookupBuyerKey = null;
     let activeShareText = "";
     let activePdfFilename = "Tiwari_Herbals_Statement.pdf";
+    let sheetSyncTimer = null;
 
-    function saveDB() {
-        try { localStorage.setItem('tiwari_herbals_db_v5', JSON.stringify(db)); }
-        catch (e) { alert("स्टोरेज फुल हो गया है।"); }
+    function saveCache() {
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify(db)); }
+        catch (e) { console.warn("Cache quota full"); }
         refreshUI();
+    }
+
+    function setSyncStatus(msg, isErr = false) {
+        const el = document.getElementById('sheet-sync-badge');
+        if (!el) return;
+        el.textContent = msg;
+        el.style.color = isErr ? '#ffcdd2' : '#e8f5e9';
+    }
+
+    async function syncFromSheet(silent = false) {
+        const url = (db.gsheetUrl || DEFAULT_GSHEET_URL || "").trim();
+        if (!url) return;
+        setSyncStatus("Sheet Sync...");
+        try {
+            const res = await fetch(`${url}?action=getAll&_t=${Date.now()}`, { cache: "no-store" });
+            const data = await res.json();
+            if (!data || !data.ok) throw new Error("Bad response");
+            if (Array.isArray(data.salesmen)) db.salesmen = data.salesmen;
+            if (Array.isArray(data.sales)) db.sales = data.sales;
+            if (Array.isArray(data.buyers)) db.buyers = data.buyers;
+            if (Array.isArray(data.payouts)) db.payouts = data.payouts;
+            localStorage.setItem(CACHE_KEY, JSON.stringify(db));
+            refreshUI();
+            setSyncStatus("Sheet Live ✓");
+        } catch (err) {
+            setSyncStatus("Cache Mode", true);
+            if (!silent) alert("शीट से लाइव डेटा नहीं आ सका—कैश डेटा दिख रहा है।");
+        }
+    }
+
+    async function pushToSheet(payload, delaySyncMs = 1600) {
+        const url = (db.gsheetUrl || DEFAULT_GSHEET_URL || "").trim();
+        if (!url) return;
+        setSyncStatus("Saving...");
+        try {
+            await fetch(url, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            setTimeout(() => syncFromSheet(true), delaySyncMs);
+        } catch (e) {
+            setSyncStatus("Sync Retry", true);
+        }
     }
 
     function normalizePhone(p) {
@@ -634,7 +686,7 @@
                 const s = Math.min(1, maxSize / Math.max(img.width, img.height));
                 c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
                 c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-                callback(c.toDataURL('image/jpeg', 0.72));
+                callback(c.toDataURL('image/jpeg', 0.65));
             };
             img.src = e.target.result;
         };
@@ -650,7 +702,7 @@
         };
     }
 
-    // --- PRINT & PDF (Blank PDF Fix) ---
+    // --- PRINT & PDF ---
     function printElementById(elementId, filename = "Statement") {
         const src = document.getElementById(elementId);
         if (!src) return;
@@ -662,7 +714,6 @@
             setTimeout(() => { root.innerHTML = ""; }, 600);
         }, 120);
     }
-
     async function buildBuyerPdfBlob() {
         const el = document.getElementById('buyer-history-print');
         const opt = {
@@ -674,32 +725,24 @@
         };
         return await html2pdf().set(opt).from(el).outputPdf('blob');
     }
-
     async function downloadBuyerPDF() {
         const blob = await buildBuyerPdfBlob();
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url;
-        a.download = activePdfFilename;
-        a.click();
+        a.href = url; a.download = activePdfFilename; a.click();
         setTimeout(() => URL.revokeObjectURL(url), 2000);
     }
-
     async function shareBuyerPDFWhatsApp() {
         try {
             const blob = await buildBuyerPdfBlob();
             const file = new File([blob], activePdfFilename, { type: 'application/pdf' });
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                await navigator.share({
-                    title: 'Tiwari & Son\'s Herbals — Statement PDF',
-                    text: activeShareText,
-                    files: [file]
-                });
+                await navigator.share({ title: 'Tiwari & Son\'s Herbals PDF', text: activeShareText, files: [file] });
                 return;
             }
-        } catch (e) { console.log(e); }
+        } catch (e) {}
         await downloadBuyerPDF();
-        window.open("https://wa.me/?text=" + encodeURIComponent(activeShareText + "\n(PDF डाउनलोड हो गई है, कृपया WhatsApp में अटैच करें।)"), "_blank");
+        window.open("https://wa.me/?text=" + encodeURIComponent(activeShareText + "\n(PDF डाउनलोड हो गई है, WhatsApp में अटैच करें।)"), "_blank");
     }
 
     // --- AUTO-LOOKUP ---
@@ -725,7 +768,6 @@
             document.getElementById('cust-name').value = b.name || "";
             document.getElementById('cust-mobile').value = b.mobile || "";
             document.getElementById('cust-address').value = b.address || "";
-            document.getElementById('cust-for').value = b.boughtFor || "";
         }
         renderLookupBar(b);
     }
@@ -761,9 +803,9 @@
     function uploadLogo() {
         const f = document.getElementById('logo-file-input').files[0];
         if (!f) return alert("लोगो फोटो चुनें।");
-        compressImage(f, 180, d => { db.logo = d; saveDB(); alert("लोगो सेव हो गया!"); });
+        compressImage(f, 180, d => { db.logo = d; saveCache(); alert("लोगो सेव हो गया!"); });
     }
-    function resetLogo() { db.logo = DEFAULT_LOGO; saveDB(); }
+    function resetLogo() { db.logo = DEFAULT_LOGO; saveCache(); }
     let currentSlide = 0, sliderInterval = null;
     function renderBanners() {
         const active = (db.banners && db.banners.length) ? db.banners : DEFAULT_BANNERS;
@@ -783,9 +825,9 @@
     function uploadBannerImage() {
         const f = document.getElementById('banner-file-input').files[0];
         if (!f) return alert("बैनर फोटो चुनें।");
-        compressImage(f, 900, d => { db.banners.push(d); document.getElementById('banner-file-input').value = ""; saveDB(); });
+        compressImage(f, 900, d => { db.banners.push(d); document.getElementById('banner-file-input').value = ""; saveCache(); });
     }
-    function deleteBanner(i) { if (db.banners.length > 1) { db.banners.splice(i, 1); saveDB(); } }
+    function deleteBanner(i) { if (db.banners.length > 1) { db.banners.splice(i, 1); saveCache(); } }
 
     // --- AUTH & TABS ---
     function openAdminLogin() { document.getElementById('login-err').innerText = ""; document.getElementById('login-modal').style.display = 'block'; }
@@ -817,7 +859,7 @@
     }
 
     // --- SETTINGS ---
-    function saveSheetUrl() { db.gsheetUrl = document.getElementById('gsheet-url').value.trim(); saveDB(); alert("URL सेव हो गया!"); }
+    function saveSheetUrl() { db.gsheetUrl = document.getElementById('gsheet-url').value.trim(); saveCache(); syncFromSheet(false); }
     function saveRoleCommissions() {
         Object.keys(DEFAULT_ROLE_COMMISSIONS).forEach(role => {
             const safe = role.replace(/\W+/g, '_');
@@ -826,7 +868,7 @@
                 cust: Number(document.getElementById(`role_cust_${safe}`).value) || 0
             };
         });
-        saveDB(); alert("कमीशन सेव हो गया!");
+        saveCache(); alert("कमीशन सेव हो गया!");
     }
     function saveDiscountSettings() {
         db.bulkDiscPct = Number(document.getElementById('bulk-disc-pct').value) || 0;
@@ -836,7 +878,7 @@
             "100ml": Number(document.getElementById('case-100').value) || 20,
             "150ml": Number(document.getElementById('case-150').value) || 15
         };
-        saveDB(); alert("डिस्काउंट सेव हो गए!");
+        saveCache(); alert("डिस्काउंट सेव हो गए!");
     }
     function addProduct() {
         const size = document.getElementById('prod-size').value.trim();
@@ -845,11 +887,11 @@
         if (!size || !mrp || !wholesale) return alert("साइज, MRP और होलसेल भरें।");
         db.products.push({ size, mrp, wholesale });
         ['prod-size','prod-mrp','prod-wholesale'].forEach(i => document.getElementById(i).value = "");
-        saveDB();
+        saveCache();
     }
-    function deleteProduct(i) { if (confirm("डिलीट करें?")) { db.products.splice(i, 1); saveDB(); } }
+    function deleteProduct(i) { if (confirm("डिलीट करें?")) { db.products.splice(i, 1); saveCache(); } }
 
-    // --- BILL & DISCOUNT TYPE ---
+    // --- BILL & DISCOUNT ---
     function toggleBuyerFields() {
         const isShop = document.getElementById('sale-type').value === 'shopkeeper';
         document.getElementById('buyer-shop').style.display = isShop ? 'grid' : 'none';
@@ -992,17 +1034,16 @@
         buyerProfile.totalBill += amount;
         buyerProfile.totalPaid += deposited;
 
-        db.sales.push({
+        const saleRecord = {
             date: document.getElementById('sale-date').value,
             smId, smName: sm.name, position: rates.role,
             type, buyerKey, orderNo: buyerProfile.orderCount, paymentMode: paymentStatus,
             items, qty, subtotal, discountPct, discountAmt, discountLabel, amount, deposited, balanceDue, commission, buyerInfo
-        });
-        saveDB();
+        };
+        db.sales.push(saleRecord);
+        saveCache();
+        pushToSheet({ action: "addSale", sale: saleRecord, buyer: buyerProfile });
 
-        if (db.gsheetUrl) {
-            fetch(db.gsheetUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...db.sales[db.sales.length - 1] }) }).catch(() => {});
-        }
         clearBuyerSelection();
         document.getElementById('sale-payment-mode').value = "pending";
         document.getElementById('bill-items-container').innerHTML = "";
@@ -1020,14 +1061,16 @@
         const payAmt = Number(val);
         if (!payAmt || payAmt <= 0 || payAmt > due) return alert("सही राशि दर्ज करें।");
         b.totalPaid = (b.totalPaid || 0) + payAmt;
-        db.sales.push({
+        const settleRecord = {
             date: new Date().toISOString().split('T')[0], smId: "ADMIN", smName: "Settlement", position: "Settlement",
             type: b.type, buyerKey: b.key, orderNo: b.orderCount, paymentMode: "settlement",
             items: [{ size: "डिपॉजिट भुगतान", qty: 1, unitPrice: payAmt, total: payAmt }],
             qty: 0, subtotal: 0, discountPct: 0, discountAmt: 0, discountLabel: "-", amount: 0, deposited: payAmt, balanceDue: 0, commission: 0,
             buyerInfo: { name: b.name, shopName: b.shopName, mobile: b.mobile, address: b.address }
-        });
-        saveDB();
+        };
+        db.sales.push(settleRecord);
+        saveCache();
+        pushToSheet({ action: "addSale", sale: settleRecord, buyer: b });
     }
 
     function openBuyerHistoryModal(key) {
@@ -1038,7 +1081,7 @@
         const statusLabel = due === 0 ? "FULL PAID" : ((b.totalPaid || 0) > 0 ? "DEPOSIT AMOUNT" : "PENDING");
         const shopLabel = b.shopName && b.shopName !== "-" ? b.shopName : b.name;
 
-        let rowsHtml = orders.map(o => {
+        const rowsHtml = orders.map(o => {
             if (o.paymentMode === "settlement") {
                 return `<tr><td>${o.date}</td><td>SETTLEMENT</td><td>डिपॉजिट जमा</td><td>-</td><td>-</td><td>₹0</td><td><strong>₹${o.deposited}</strong></td><td>-</td></tr>`;
             }
@@ -1060,19 +1103,16 @@
                 <tbody>${rowsHtml}</tbody>
             </table>
         `;
-
         const safeShop = String(shopLabel).replace(/[^a-zA-Z0-9_-]+/g, '_');
         activePdfFilename = `Tiwari_Herbals_${safeShop}_Order_Payment_History.pdf`;
         activeShareText =
             `Tiwari & Son's Herbals — ग्राहक/दुकानदार ऑर्डर एवं पेमेंट हिस्ट्री PDF\n` +
-            `दुकान/नाम: ${shopLabel} (${b.name})\n` +
-            `मोबाइल: ${b.mobile}\n` +
+            `दुकान/नाम: ${shopLabel} (${b.name})\nमोबाइल: ${b.mobile}\n` +
             `कुल ऑर्डर: ${b.orderCount} | नेट बिल: ₹${b.totalBill} | डिपॉजिट: ₹${b.totalPaid} | बकाया: ₹${due}`;
-
         document.getElementById('buyer-history-modal').style.display = 'block';
     }
 
-    // --- SALESMAN REGISTRATION & RENDER ---
+    // --- SALESMAN REGISTER / EDIT / DELETE (Synced to Sheet) ---
     function syncPositionDefaults() {
         const role = document.getElementById('sm-position').value;
         const base = db.roleCommissions?.[role] || DEFAULT_ROLE_COMMISSIONS["Territory Sales Executive"];
@@ -1103,9 +1143,41 @@
         const finish = () => {
             db.salesmen.push(newSM);
             ['sm-name','sm-mobile','sm-address','sm-aadhaar','sm-pan','sm-bank','sm-acc','sm-ifsc','sm-salary','sm-custom-shop-comm','sm-custom-cust-comm','sm-photo'].forEach(i => { const el = document.getElementById(i); if (el) el.value = ""; });
-            saveDB(); openLetter(newSM);
+            saveCache();
+            pushToSheet({ action: "registerSalesman", salesman: newSM });
+            openLetter(newSM);
         };
-        if (photoFile) compressImage(photoFile, 240, d => { newSM.photo = d; finish(); }); else finish();
+        if (photoFile) compressImage(photoFile, 200, d => { newSM.photo = d; finish(); }); else finish();
+    }
+    function editSalesman(id) {
+        const sm = db.salesmen.find(s => s.id === id);
+        if (!sm) return;
+        const name = prompt("नया नाम:", sm.name);
+        if (name === null) return;
+        const mobile = prompt("नया मोबाइल:", sm.mobile);
+        if (mobile === null) return;
+        const position = prompt("पोजिशन (Territory Sales Executive / Senior Sales Officer / Area Sales Manager / Business Development Executive / Salaried Sales Executive):", sm.position || "Territory Sales Executive");
+        if (position === null) return;
+        const customShopComm = prompt("कस्टम दुकानदार कमीशन % (खाली = Auto):", sm.customShopComm ?? "");
+        if (customShopComm === null) return;
+        const customCustComm = prompt("कस्टम कस्टमर कमीशन % (खाली = Auto):", sm.customCustComm ?? "");
+        if (customCustComm === null) return;
+
+        Object.assign(sm, {
+            name: name.trim() || sm.name,
+            mobile: mobile.trim() || sm.mobile,
+            position: position.trim() || sm.position,
+            customShopComm: customShopComm.trim(),
+            customCustComm: customCustComm.trim()
+        });
+        saveCache();
+        pushToSheet({ action: "updateSalesman", salesman: sm });
+    }
+    function deleteSalesman(id) {
+        if (!confirm(`क्या आप ${id} को डैशबोर्ड और Google Sheet दोनों से डिलीट करना चाहते हैं?`)) return;
+        db.salesmen = db.salesmen.filter(s => s.id !== id);
+        saveCache();
+        pushToSheet({ action: "deleteSalesman", id });
     }
     function openLetter(sm) {
         const rates = getEmployeeRates(sm);
@@ -1118,10 +1190,14 @@
         const amount = Number(document.getElementById('pay-amount').value);
         const note = document.getElementById('pay-note').value;
         if (!smId || !amount) return alert("सेल्समैन और राशि भरें।");
-        db.payouts.push({ smId, type, amount, note, date: new Date().toISOString().split('T')[0] });
+        const p = { smId, type, amount, note, date: new Date().toISOString().split('T')[0] };
+        db.payouts.push(p);
         document.getElementById('pay-amount').value = ""; document.getElementById('pay-note').value = "";
-        saveDB();
+        saveCache();
+        pushToSheet({ action: "addPayout", payout: p });
     }
+
+    // --- RENDER ---
     function renderSMDashboardStats() {
         const smId = document.getElementById('sm-dash-selector').value;
         const sm = db.salesmen.find(s => s.id === smId);
@@ -1186,10 +1262,21 @@
         document.getElementById('pay-salesman').innerHTML = smOpts;
         document.getElementById('tx-sm-filter').innerHTML = smOpts;
         document.getElementById('adm-sale-sm-filter').innerHTML = `<option value="ALL">सभी एम्पलाई</option>` + smOpts;
+
         document.querySelector('#salesmen-table tbody').innerHTML = db.salesmen.map((s, idx) => {
             const rates = getEmployeeRates(s);
-            return `<tr><td>${s.id}</td><td>${s.name}</td><td><span class="role-pill">${rates.role}</span></td><td>${rates.shop}% / ${rates.cust}%</td><td>${s.mobile}</td><td>PAN: ${s.pan}<br>${s.bank} (${s.ifsc})</td><td><button class="btn-sm" onclick='openLetter(db.salesmen[${idx}])'>लेटर</button></td></tr>`;
+            return `<tr>
+                <td>${s.id}</td><td>${s.name}</td><td><span class="role-pill">${rates.role}</span></td>
+                <td>${rates.shop}% / ${rates.cust}%</td><td>${s.mobile}</td>
+                <td>PAN: ${s.pan}<br>${s.bank} (${s.ifsc})</td>
+                <td style="white-space:nowrap;">
+                    <button class="btn-sm" onclick='openLetter(db.salesmen[${idx}])'>लेटर</button>
+                    <button class="btn-blue btn-sm" onclick="editSalesman('${s.id}')">Edit</button>
+                    <button class="btn-danger btn-sm" onclick="deleteSalesman('${s.id}')">Del</button>
+                </td>
+            </tr>`;
         }).join('');
+
         let totalSalesAll = 0, totalPayoutAll = 0, totalDueAll = 0;
         const smStats = db.salesmen.map(s => {
             const rates = getEmployeeRates(s);
@@ -1258,6 +1345,8 @@
     document.getElementById('sale-date').valueAsDate = new Date();
     addBillItemRow(0, 1);
     refreshUI();
+    syncFromSheet(true);
+    sheetSyncTimer = setInterval(() => syncFromSheet(true), 60000);
 </script>
 </body>
 </html>
